@@ -44,6 +44,7 @@ def test_connector_defaults_and_session_context():
     assert connector.config_schema() == [] and connector.settings() == {}
     assert connector.backup_files() == [] and connector.health().status.value == "ok"
     assert connector.setup_logging() is False and connector.log_location() is None
+    assert connector.check_connection().status.value == "ok"
     with pytest.raises(ValueError):
         connector.configure({"x": 1})
     with connector.open() as session:

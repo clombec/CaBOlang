@@ -121,6 +121,15 @@ class Connector(ABC):
         """Return its current state, cheaply (no request to the source)."""
         return Health()
 
+    def check_connection(self) -> Health:
+        """Contact the source and tell whether it answers (may take a while).
+
+        Returns:
+            Its state, with `until` when the connection has a known end.
+            Defaults to health() for a connector with nothing to contact.
+        """
+        return self.health()
+
     def setup_logging(self) -> bool:
         """Install the connector's own log handlers on the root logger, if it has any.
 
