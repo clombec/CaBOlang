@@ -116,6 +116,22 @@ class Connector(ABC):
         """Return its current state, cheaply (no request to the source)."""
         return Health()
 
+    def setup_logging(self) -> bool:
+        """Install the connector's own log handlers on the root logger, if it has any.
+
+        Returns:
+            True if it did; False to let CaBO set up its logs itself.
+        """
+        return False
+
+    def log_location(self) -> tuple[str, str] | None:
+        """Return where the logs set up by setup_logging() are written.
+
+        Returns:
+            (folder, current file name), or None if it sets up no log file.
+        """
+        return None
+
     def backup_files(self) -> list[tuple[str, str]]:
         """Return the local files CaBO's backup should carry for it.
 
