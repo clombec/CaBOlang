@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cabolang"
+# Package version, bumped on every promotion to prod (tagged vX.Y.Z). The DUL
+# version the package implements is cabolang.DUL_VERSION, versioned on its own.
+version = "0.1.0"
+description = "DUL (Dental Unified Language): the data standard shared by CaBO and its connectors"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["cabolang*"]
