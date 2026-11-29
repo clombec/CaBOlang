@@ -83,8 +83,13 @@ class Connector(ABC):
         """Return its manifest: types, actions, settings, health."""
 
     @abstractmethod
-    def open(self) -> ConnectorSession:
+    def open(self, **options: Any) -> ConnectorSession:
         """Open a working session with the source.
+
+        Args:
+            **options: Hints for this session; a connector ignores those it
+                does not know (e.g. full_patient_data=True: load every
+                patient's details, for a full refresh).
 
         Raises:
             cabolang.errors.SourceUnavailable: If the source cannot be reached.

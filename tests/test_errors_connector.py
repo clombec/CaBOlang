@@ -35,7 +35,7 @@ class _Connector(Connector):
         return Manifest(connector_id="fake", label="Fake", category="other",
                         version="1.0.0", dul_version="0.2.0")
 
-    def open(self):
+    def open(self, **options):
         return _Session()
 
 
