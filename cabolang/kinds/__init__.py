@@ -6,5 +6,38 @@ The DUL record types, one module per group of CABO_DATA_CONTRACT.md. Only the
 groups already in use are coded; the others come as connectors need them.
 """
 from .devices import Device, DeviceKind, DeviceStatus, MediaFile, MediaKind
+from .practice import (
+    ActType,
+    Appointment,
+    AppointmentType,
+    CalendarDay,
+    DailyIncome,
+    DayTemplate,
+    FeeNoteForm,
+    Gallery,
+    Installment,
+    NativeStat,
+    Partner,
+    Patient,
+    PatientNote,
+    Person,
+    Phase,
+    PhotoLabel,
+    PhotoSeries,
+    PlanningColumn,
+    PlanningDay,
+    SlotType,
+    Task,
+    TaskCategory,
+    TaskList,
+    TemplateSlot,
+    UnresolvedAppointment,
+)
 
-__all__ = ["Device", "DeviceKind", "DeviceStatus", "MediaFile", "MediaKind"]
+__all__ = [
+    "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
+    "Device", "DeviceKind", "DeviceStatus", "FeeNoteForm", "Gallery", "Installment",
+    "MediaFile", "MediaKind", "NativeStat", "Partner", "Patient", "PatientNote", "Person",
+    "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay", "SlotType", "Task",
+    "TaskCategory", "TaskList", "TemplateSlot", "UnresolvedAppointment",
+]

@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""
+test_practice_kinds.py
+
+Tests of the practice software's DUL types.
+"""
+from datetime import date, time
+from decimal import Decimal
+
+import pytest
+from pydantic import ValidationError
+
+from cabolang import KINDS, parse_records, pii_fields
+from cabolang.kinds import (
+    Appointment,
+    DayTemplate,
+    Installment,
+    Patient,
+    PlanningDay,
+    SlotType,
+    Task,
+)
+from cabolang.schema import build_schemas
+
+
+def test_every_practice_kind_is_registered_and_exported_as_schema():
+    schemas = build_schemas()
+    for kind in ("patient", "appointment", "task", "installment", "planning_day",
+                 "native_stat", "gallery", "fee_note_form", "day_template"):
+        assert kind in KINDS and kind in schemas
+
+
+def test_patient_names_are_personal_data():
+    assert {"display_name", "first_name", "last_name", "mobile"} <= pii_fields(Patient)
+    assert "color" not in pii_fields(Patient)
+
+
+def test_appointment_minimal_and_full():
+    assert Appointment(id="1", date="2026-12-01").start is None
+    rdv = Appointment(id="2", date="2026-12-01", start="09:15", duration=20, patient="3135",
+                      slot_label="P55", type_label="Bilan", practitioner_minutes=10)
+    assert rdv.start == time(9, 15) and rdv.date == date(2026, 12, 1)
+
+
+def test_slot_type_phases():
+    slot = SlotType(id="64", label="C20", duration=20,
+                    phases=[{"role": "assistant", "offset": 0, "duration": 5},
+                            {"role": "practitioner", "offset": 5, "duration": 10}])
+    assert slot.phases[1].role == "practitioner"
+    with pytest.raises(ValidationError):
+        SlotType(id="1", label="X", phases=[{"role": "assistant", "offset": -1, "duration": 5}])
+
+
+def test_day_template_slots():
+    template = DayTemplate(id="A", label="A", slots=[
+        {"chair": "F1", "start": "08:00", "duration": 30, "practitioner": "/users/7",
+         "slot_type": {"id": "1", "label": "P20"}}])
+    assert template.slots[0].slot_type.label == "P20"
+
+
+def test_installment_amount_is_decimal():
+    assert Installment(id="1", amount_remaining="120.50").amount_remaining == Decimal("120.50")
+
+
+def test_task_kinds_and_fields():
+    act = Task(id="/medical/prothesiste/ab", kind="lab_act", title="Coll ind numérique",
+               fields={"send_date": "2026-12-01"})
+    assert act.fields["send_date"] == "2026-12-01"
+    with pytest.raises(ValidationError):
+        Task(id="1")  # its kind is required
+
+
+def test_planning_day_rows_are_free():
+    day = PlanningDay(id="2026-12-01", date="2026-12-01",
+                      columns=[{"key": "time", "label": "Heure"}],
+                      rows=[{"time": "09:00", "Remarque": "VIP"}])
+    assert day.rows[0]["Remarque"] == "VIP"
+
+
+def test_parse_records_of_a_practice_kind():
+    [income] = parse_records("daily_income", [{"id": "2026-12-01", "date": "2026-12-01",
+                                               "amount": "1250.00"}])
+    assert income.amount == Decimal("1250.00")

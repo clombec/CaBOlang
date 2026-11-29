@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cabolang"
 # Package version, bumped on every promotion to prod (tagged vX.Y.Z). The DUL
 # version the package implements is cabolang.DUL_VERSION, versioned on its own.
-version = "0.1.0"
+version = "0.2.0"
 description = "DUL (Dental Unified Language): the data standard shared by CaBO and its connectors"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

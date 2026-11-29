@@ -12,7 +12,7 @@ DUL versions are "MAJOR.MINOR.PATCH":
 - MAJOR: something renamed or removed; both sides must move together.
 While MAJOR is 0 (draft), a MINOR change may still break, so MINOR must match.
 """
-DUL_VERSION = "0.1.0"
+DUL_VERSION = "0.2.0"
 
 
 def _parts(version: str) -> tuple[int, int, int]:

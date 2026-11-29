@@ -1,0 +1,487 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""
+practice.py
+
+DUL types of the practice software's data (CABO_DATA_CONTRACT.md, sections 1
+to 7 and 10): people, patients, the appointment book, tasks, money,
+photo galleries and statistics.
+
+Every type follows the DUL rules: opaque text ids, optional fields default to
+empty, `extra` for what is not declared yet. Labels come from the source and
+are shown as they are.
+"""
+import datetime as dt
+from decimal import Decimal
+from typing import Any
+
+from pydantic import Field
+
+from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, pii
+
+# ── People ───────────────────────────────────────────────────────────────────
+
+
+class Person(DulRecord):
+    """A member of the practice's staff known by the software.
+
+    Attributes:
+        display_name: As the software shows it.
+        initials: e.g. "AB".
+        roles: e.g. ["practitioner"].
+    """
+
+    display_name: NonEmptyText
+    initials: str | None = None
+    roles: list[str] = Field(default_factory=list)
+
+
+class TaskList(DulRecord):
+    """A person's (or a group's) task list.
+
+    Attributes:
+        label: The list's name, e.g. the person's name.
+        owner: The person it belongs to, if known.
+        open_count: Number of open tasks.
+    """
+
+    label: str = pii()
+    owner: Ref | None = None
+    open_count: int | None = None
+
+
+class Partner(DulRecord):
+    """Someone outside the practice: a prosthetist, a laboratory…
+
+    Attributes:
+        display_name: As the software shows it.
+        initials: e.g. "AB".
+        partner_kind: "prosthetist", "lab", "dentist"…
+    """
+
+    display_name: NonEmptyText
+    initials: str | None = None
+    partner_kind: str | None = None
+
+
+# ── Patients ─────────────────────────────────────────────────────────────────
+
+
+class Patient(DulRecord):
+    """A patient.
+
+    Attributes:
+        display_name: As the software shows it.
+        first_name, last_name: Names.
+        mobile: The patient's own mobile phone.
+        color: The patient's color.
+        archive_delay: Months before archiving.
+        stats_group: The statistics group's label (e.g. "traitement").
+        coverage_type: Social coverage type (e.g. "CMU").
+        url_clinical: Link to the patient's clinical file.
+    """
+
+    display_name: str | None = pii()
+    first_name: str | None = pii()
+    last_name: str | None = pii()
+    mobile: str | None = pii()
+    color: str | None = None
+    archive_delay: int | None = None
+    stats_group: str | None = None
+    coverage_type: str | None = None
+    url_clinical: str | None = None
+
+
+# ── Appointment book ─────────────────────────────────────────────────────────
+
+
+class Phase(DulModel):
+    """A part of an appointment's time and who works then.
+
+    Attributes:
+        role: "practitioner", "assistant" or "other".
+        offset: Minutes from the appointment's start.
+        duration: Minutes.
+    """
+
+    role: NonEmptyText
+    offset: Minutes
+    duration: Minutes
+
+
+class SlotType(DulRecord):
+    """A slot type of the planning ("métatype"): its color and time split.
+
+    Attributes:
+        label: e.g. "E10", "CS50", "PAUSE".
+        color: Its color.
+        duration: Its length in minutes.
+        phases: Its time split by role.
+        tags: Normalised tags (e.g. "impression").
+    """
+
+    label: NonEmptyText
+    color: str | None = None
+    duration: Minutes | None = None
+    phases: list[Phase] = Field(default_factory=list)
+    tags: Tags = Field(default_factory=list)
+
+
+class AppointmentType(DulRecord):
+    """An appointment type and its color.
+
+    Attributes:
+        label: e.g. "1ere CS".
+        color: Its color.
+        tags: Normalised tags.
+    """
+
+    label: NonEmptyText
+    color: str | None = None
+    tags: Tags = Field(default_factory=list)
+
+
+class TemplateSlot(DulModel):
+    """One slot of a day template.
+
+    Attributes:
+        chair: The chair's label.
+        start: Start time.
+        duration: Minutes.
+        practitioner: The practitioner's id.
+        slot_type: The slot type, inline (its label, color and phases).
+    """
+
+    chair: str | None = None
+    start: dt.time
+    duration: Minutes
+    practitioner: str | None = None
+    slot_type: SlotType | None = None
+
+
+class DayTemplate(DulRecord):
+    """A day template (journée type): the recurring slots of a kind of day.
+
+    Attributes:
+        label: Its name; its id too.
+        slots: Its slots.
+    """
+
+    label: NonEmptyText
+    slots: list[TemplateSlot] = Field(default_factory=list)
+
+
+class CalendarDay(DulRecord):
+    """One day of the practice software's yearly calendar.
+
+    Attributes:
+        date: The day.
+        open: Whether the practice works that day.
+        day_template: The day template's id (its label).
+    """
+
+    date: dt.date
+    open: bool
+    day_template: Ref | None = None
+
+
+class Appointment(DulRecord):
+    """An appointment, the same shape whatever the software.
+
+    Attributes:
+        date: Its day.
+        start: Start time, if known.
+        duration: Minutes.
+        patient: The patient's id (empty for a break or a block).
+        patient_display_name: The patient's name as shown, when no id is known.
+        practitioner: The practitioner's id.
+        chair: The chair's label.
+        slot_type: The slot type's id.
+        slot_label: The slot type's label (e.g. "P55").
+        appointment_type: The appointment type's id.
+        type_label: The appointment type's label (e.g. "Bilan").
+        practitioner_minutes: The practitioner's time, in minutes, if known.
+        url: Link to the appointment (or its path) in the software.
+    """
+
+    date: dt.date
+    start: dt.time | None = None
+    duration: Minutes | None = None
+    patient: str | None = None
+    patient_display_name: str | None = pii()
+    practitioner: str | None = None
+    chair: str | None = None
+    slot_type: str | None = None
+    slot_label: str | None = None
+    appointment_type: str | None = None
+    type_label: str | None = None
+    practitioner_minutes: int | None = None
+    url: str | None = None
+
+
+class UnresolvedAppointment(DulRecord):
+    """An appointment whose patient the source could not tell (homonyms, unknown name).
+
+    Attributes:
+        datetime: When it is.
+        slot_label: Its slot type's label.
+        type_label: Its appointment type's label.
+        candidates: The patients it may be.
+        reason: "homonyms" or "unknown".
+    """
+
+    datetime: str
+    slot_label: str | None = None
+    type_label: str | None = None
+    candidates: list[str] = Field(default_factory=list)
+    reason: NonEmptyText
+
+
+class PlanningColumn(DulModel):
+    """One column of a day's planning view.
+
+    Attributes:
+        key: Stable key: a known one (patient_id, patient, echeance,
+            amount_due…) or the column's label.
+        label: Its header, as the software shows it.
+    """
+
+    key: NonEmptyText
+    label: str
+
+
+class PlanningDay(DulRecord):
+    """One day's planning view, with the columns the software is set to show.
+
+    Attributes:
+        date: The day (its id too, "YYYY-MM-DD").
+        columns: Every column, in the software's order.
+        rows: One per appointment: column key -> text.
+        missing_columns: Required columns the software does not export.
+        config_url: The software's page choosing the columns.
+    """
+
+    date: dt.date
+    columns: list[PlanningColumn] = Field(default_factory=list)
+    rows: list[dict[str, Any]] = Field(default_factory=list)
+    missing_columns: list[PlanningColumn] = Field(default_factory=list)
+    config_url: str | None = None
+
+
+# ── Tasks ────────────────────────────────────────────────────────────────────
+
+
+class TaskCategory(DulRecord):
+    """A task category.
+
+    Attributes:
+        label: e.g. "Courrier à rédiger".
+    """
+
+    label: NonEmptyText
+
+
+class Task(DulRecord):
+    """A task of someone: a plain task, or a laboratory act ("lab_act")…
+
+    Attributes:
+        kind: The task's kind, as the connector names it ("task", "lab_act").
+        patient: The patient's id, if about a patient.
+        patient_name: The patient's name as shown.
+        patient_url: Link to the patient's file.
+        title: Its title (a lab act: the act's name).
+        text: Its text.
+        category: Its category's label.
+        assigned_to: Who it is for (a person's, group's or partner's id).
+        assigned_to_name: Their name as shown (e.g. the prosthetist).
+        due_date: When it is due.
+        done: Whether it is done.
+        is_major: Marked important.
+        color: Its color.
+        appointment: The linked appointment's id.
+        appointment_at: When the linked appointment is.
+        url: Link to the task in the software.
+        fields: The values of its kind's own fields (a lab act: send_date,
+            receive_date, impression_date, lab_duration, comment).
+    """
+
+    kind: NonEmptyText
+    patient: str | None = None
+    patient_name: str | None = pii()
+    patient_url: str | None = None
+    title: str | None = None
+    text: str | None = pii()
+    category: str | None = None
+    assigned_to: str | None = None
+    assigned_to_name: str | None = None
+    due_date: dt.date | None = None
+    done: bool | None = None
+    is_major: bool | None = None
+    color: str | None = None
+    appointment: str | None = None
+    appointment_at: str | None = None
+    url: str | None = None
+    fields: dict[str, Any] = Field(default_factory=dict)
+
+
+class ActType(DulRecord):
+    """A kind of act that can be created (e.g. a prosthetist act).
+
+    Attributes:
+        label: e.g. "Coll ind numérique".
+        task_kind: The kind of task it creates (e.g. "lab_act").
+    """
+
+    label: NonEmptyText
+    task_kind: str | None = None
+
+
+class PatientNote(DulRecord):
+    """A note of a patient's file.
+
+    Attributes:
+        patient: The patient's id.
+        date: Its date.
+        text: Its text.
+        note_type: e.g. "secretariat".
+    """
+
+    patient: Ref
+    date: dt.date | None = None
+    text: str | None = pii()
+    note_type: str | None = None
+
+
+# ── Money ────────────────────────────────────────────────────────────────────
+
+
+class DailyIncome(DulRecord):
+    """What the practice received one day.
+
+    Attributes:
+        date: The day.
+        amount: The total received.
+    """
+
+    date: dt.date
+    amount: Decimal
+
+
+class Installment(DulRecord):
+    """A planned payment (échéance) of a patient.
+
+    Attributes:
+        patient: The patient's id ("" when the source gives none).
+        due_date: When it is due.
+        amount_remaining: What is left to pay.
+        label: The act it pays, as shown (e.g. "1/2 semestre Métal (S1 (1))").
+        number: e.g. "1/2".
+        tags: Normalised tags (e.g. "semester").
+    """
+
+    patient: str | None = None
+    due_date: dt.date | None = None
+    amount_remaining: Decimal | None = None
+    label: str | None = None
+    number: str | None = None
+    tags: Tags = Field(default_factory=list)
+
+
+class FeeNoteForm(DulRecord):
+    """What a fee note (note d'honoraires) can be made of, for one patient.
+
+    Its id is the patient's id. Every list holds what the source offers;
+    `installments` items: {id, label, number, amount (text as shown), date,
+    patient, checked}; `recipients`, `models`, `responsables` and
+    `delivery_types` items: {id, label}.
+
+    Attributes:
+        patient: The patient's id.
+        installments: The installments left due.
+        recipients: Who the note can be addressed to.
+        models: The note models.
+        responsables: Who can follow a reminder.
+        delivery_types: How the note can be given.
+        defaults: The form's prefilled values.
+    """
+
+    patient: Ref
+    installments: list[dict[str, Any]] = Field(default_factory=list)
+    recipients: list[dict[str, Any]] = Field(default_factory=list)
+    models: list[dict[str, Any]] = Field(default_factory=list)
+    responsables: list[dict[str, Any]] = Field(default_factory=list)
+    delivery_types: list[dict[str, Any]] = Field(default_factory=list)
+    defaults: dict[str, Any] = Field(default_factory=dict)
+
+
+# ── Photo galleries ──────────────────────────────────────────────────────────
+
+
+class PhotoLabel(DulRecord):
+    """A photo label (e.g. "Visage face"); its id is the source's.
+
+    Attributes:
+        label: As shown.
+    """
+
+    label: NonEmptyText
+
+
+class PhotoSeries(DulRecord):
+    """A gallery template: the photos to take, in order.
+
+    Attributes:
+        label: e.g. "Bilan".
+        uuid: The source's other id for it, if any.
+        labels: Its photo labels, in order: [{id, label, uuid}].
+    """
+
+    label: NonEmptyText
+    uuid: str | None = None
+    labels: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class Gallery(DulRecord):
+    """A patient's photo gallery.
+
+    Attributes:
+        patient: The patient's id.
+        number: The gallery's number in the patient's file.
+        uuid: The source's other id for it.
+        title: Its title.
+        url: Its page.
+        created: When it was created, as shown (e.g. "15/11/2026 10h47").
+        photo_count: Number of photos.
+    """
+
+    patient: Ref
+    number: str | None = None
+    uuid: str | None = None
+    title: str | None = None
+    url: str | None = None
+    created: str | None = None
+    photo_count: int | None = None
+
+
+# ── Statistics ───────────────────────────────────────────────────────────────
+
+
+class NativeStat(DulRecord):
+    """One value of the software's own statistics.
+
+    Attributes:
+        name: The statistic, e.g. "Semestre 1".
+        period_start: First day of the period (a month).
+        value: The value.
+    """
+
+    name: NonEmptyText
+    period_start: dt.date
+    value: Decimal
+
+
+__all__ = [
+    "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
+    "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Partner", "Patient", "PatientNote",
+    "Person", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay", "SlotType",
+    "Task", "TaskCategory", "TaskList", "TemplateSlot", "UnresolvedAppointment",
+]

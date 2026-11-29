@@ -10,6 +10,8 @@ from importlib.metadata import PackageNotFoundError, version as _package_version
 
 from .actions import ActionRequest, ActionResult, Outcome
 from .base import DulModel, DulRecord, declared_fields, pii, pii_fields
+from .connector import Connector, ConnectorSession, load_connector
+from .errors import DulError, NotProvided, RecordChanged, SourceError, SourceUnavailable
 from .manifest import (
     ActionSpec,
     Choice,
@@ -32,7 +34,9 @@ except PackageNotFoundError:  # pragma: no cover - run from a source checkout
 
 __all__ = [
     "ACTIONS", "ActionRequest", "ActionResult", "ActionSpec", "Choice", "ConfigField",
-    "ConfigFieldType", "ConnectorCategory", "DUL_VERSION", "DulModel", "DulRecord",
+    "Connector", "ConnectorSession", "DulError", "NotProvided", "RecordChanged", "SourceError",
+    "SourceUnavailable", "load_connector", "ConfigFieldType", "ConnectorCategory",
+    "DUL_VERSION", "DulModel", "DulRecord",
     "Freshness", "Health", "HealthStatus", "KINDS", "KindSupport", "Manifest", "Outcome",
     "declared_fields", "is_compatible", "is_custom", "model_for", "parse_records", "pii",
     "pii_fields",

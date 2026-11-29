@@ -14,11 +14,35 @@ from collections.abc import Iterable
 from typing import Any
 
 from .base import DulRecord
-from .kinds import Device, MediaFile
+from . import kinds
 
 KINDS: dict[str, type[DulRecord]] = {
-    "device": Device,
-    "media_file": MediaFile,
+    # Local devices (CaBOme)
+    "device": kinds.Device,
+    "media_file": kinds.MediaFile,
+    # Practice software
+    "person": kinds.Person,
+    "task_list": kinds.TaskList,
+    "partner": kinds.Partner,
+    "patient": kinds.Patient,
+    "slot_type": kinds.SlotType,
+    "appointment_type": kinds.AppointmentType,
+    "day_template": kinds.DayTemplate,
+    "calendar_day": kinds.CalendarDay,
+    "appointment": kinds.Appointment,
+    "unresolved_appointment": kinds.UnresolvedAppointment,
+    "planning_day": kinds.PlanningDay,
+    "task_category": kinds.TaskCategory,
+    "task": kinds.Task,
+    "act_type": kinds.ActType,
+    "patient_note": kinds.PatientNote,
+    "daily_income": kinds.DailyIncome,
+    "installment": kinds.Installment,
+    "fee_note_form": kinds.FeeNoteForm,
+    "photo_label": kinds.PhotoLabel,
+    "photo_series": kinds.PhotoSeries,
+    "gallery": kinds.Gallery,
+    "native_stat": kinds.NativeStat,
 }
 
 # Action name -> what it does. Its parameters are described by the connector's
@@ -29,6 +53,20 @@ ACTIONS: dict[str, str] = {
     "media_file.copy_to": "Copy a media file to a folder",
     "device.clear": "Delete every media file of a device",
     "device.refresh": "Read a device again right away",
+    "patient.refresh": "Read the patient list again from the source",
+    "patient_note.add": "Add a note to a patient's file",
+    "message.send_sms": "Send an SMS to a patient",
+    "task.create": "Create a task (or a lab act) of a given kind",
+    "task.complete": "Mark a task done (a lab act: with its completion form)",
+    "task.completion_form": "Read what completing a task asks for (a lab act's form)",
+    "task.reschedule": "Move a task to another day",
+    "task.update_field": "Change one field of a task (e.g. a lab act's receive date)",
+    "appointment.resolve_patient": "Tell the source which patient an appointment is for",
+    "fee_note.generate": "Generate a fee note for some installments",
+    "gallery.create": "Create a photo gallery in a patient's file",
+    "gallery.rename": "Change a gallery's title",
+    "gallery.add_photo": "Upload one photo into a gallery",
+    "photo.set_label": "Give a gallery photo its label",
 }
 
 CUSTOM_PREFIX = "x-"

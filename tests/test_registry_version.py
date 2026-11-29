@@ -14,7 +14,7 @@ from cabolang.kinds import MediaFile
 
 def test_known_and_unknown_types():
     assert model_for("media_file") is MediaFile
-    assert model_for("appointment") is None  # not coded yet
+    assert model_for("sterilization_cycle") is None  # not coded yet
     assert model_for("x-cab1.proth_plan") is None
 
 
