@@ -425,9 +425,11 @@ class FeeNoteForm(DulRecord):
         responsables: Who can follow a reminder.
         delivery_types: How the note can be given.
         defaults: The form's prefilled values.
+        patient_recipient: The recipient id addressing the patient themself.
     """
 
     patient: Ref
+    patient_recipient: str | None = None
     installments: list[dict[str, Any]] = Field(default_factory=list)
     recipients: list[dict[str, Any]] = Field(default_factory=list)
     models: list[dict[str, Any]] = Field(default_factory=list)
