@@ -238,6 +238,22 @@ class UnresolvedAppointment(DulRecord):
     reason: NonEmptyText
 
 
+class DisplaySetting(DulRecord):
+    """One named item of the software's display settings and its color (a slot
+    type, an appointment type…), so CaBO shows things as the software does.
+
+    Attributes:
+        group: The list it belongs to, as the connector names it
+            (e.g. "slot_types", "appointment_types"); new lists need no change.
+        name: The item's name, as shown.
+        color: Its color, as given.
+    """
+
+    group: NonEmptyText
+    name: str
+    color: str | None = None
+
+
 class PlanningColumn(DulModel):
     """One column of a day's planning view.
 
@@ -483,7 +499,7 @@ class NativeStat(DulRecord):
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Partner", "Patient", "PatientNote",
+    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Partner", "Patient", "PatientNote",
     "Person", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay", "SlotType",
     "Task", "TaskCategory", "TaskList", "TemplateSlot", "UnresolvedAppointment",
 ]

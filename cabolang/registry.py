@@ -27,6 +27,7 @@ KINDS: dict[str, type[DulRecord]] = {
     "patient": kinds.Patient,
     "slot_type": kinds.SlotType,
     "appointment_type": kinds.AppointmentType,
+    "display_setting": kinds.DisplaySetting,
     "day_template": kinds.DayTemplate,
     "calendar_day": kinds.CalendarDay,
     "appointment": kinds.Appointment,
