@@ -55,11 +55,14 @@ class Partner(DulRecord):
     Attributes:
         display_name: As the software shows it.
         initials: e.g. "AB".
+        first_name, last_name: Names, when the software gives them.
         partner_kind: "prosthetist", "lab", "dentist"…
     """
 
     display_name: NonEmptyText
     initials: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
     partner_kind: str | None = None
 
 
@@ -347,10 +350,12 @@ class ActType(DulRecord):
     Attributes:
         label: e.g. "Coll ind numérique".
         task_kind: The kind of task it creates (e.g. "lab_act").
+        active: Whether it can still be used (None when the software does not say).
     """
 
     label: NonEmptyText
     task_kind: str | None = None
+    active: bool | None = None
 
 
 class PatientNote(DulRecord):
