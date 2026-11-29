@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""
+test_errors_connector.py
+
+Tests of the shared errors and of the in-process connector contract.
+"""
+import pytest
+
+from cabolang import ActionRequest, ActionResult, Manifest, Outcome
+from cabolang.connector import Connector, ConnectorSession, load_connector
+from cabolang.errors import DulError, NotProvided, RecordChanged, SourceError, SourceUnavailable
+
+
+def test_errors_share_a_base():
+    for error in (SourceUnavailable, SourceError, NotProvided, RecordChanged):
+        assert issubclass(error, DulError)
+    assert RecordChanged("changed", fields=["comment"]).fields == ["comment"]
+
+
+class _Session(ConnectorSession):
+    closed = False
+
+    def read(self, kind, **filters):
+        raise NotProvided(kind)
+
+    def do(self, request):
+        return ActionResult(outcome=Outcome.NOT_SENT)
+
+    def close(self):
+        _Session.closed = True
+
+
+class _Connector(Connector):
+    def manifest(self):
+        return Manifest(connector_id="fake", label="Fake", category="other",
+                        version="1.0.0", dul_version="0.2.0")
+
+    def open(self):
+        return _Session()
+
+
+def test_connector_defaults_and_session_context():
+    connector = _Connector()
+    assert connector.config_schema() == [] and connector.settings() == {}
+    assert connector.backup_files() == [] and connector.health().status.value == "ok"
+    with pytest.raises(ValueError):
+        connector.configure({"x": 1})
+    with connector.open() as session:
+        assert session.do(ActionRequest(action="x")).outcome is Outcome.NOT_SENT
+    assert _Session.closed
+
+
+def test_load_connector_finds_nothing_unknown():
+    assert load_connector("no-such-connector") is None
