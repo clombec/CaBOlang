@@ -200,6 +200,7 @@ class Appointment(DulRecord):
         appointment_type: The appointment type's id.
         type_label: The appointment type's label (e.g. "Bilan").
         practitioner_minutes: The practitioner's time, in minutes, if known.
+        cancelled: Whether it was cancelled.
         url: Link to the appointment (or its path) in the software.
     """
 
@@ -215,6 +216,7 @@ class Appointment(DulRecord):
     appointment_type: str | None = None
     type_label: str | None = None
     practitioner_minutes: int | None = None
+    cancelled: bool | None = None
     url: str | None = None
 
 

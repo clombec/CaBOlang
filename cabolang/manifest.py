@@ -14,7 +14,7 @@ them (CABO_DATA_CONTRACT.md, section 13).
 from enum import Enum
 from typing import Any, Self
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from .base import DulModel, NonEmptyText
 
@@ -152,10 +152,12 @@ class Health(DulModel):
     Attributes:
         status: ok, warning, error or not_configured.
         message: Shown by CaBO, in French (e.g. "Appareil photo hors ligne").
+        until: When this state ends, if known (e.g. a session's expiry).
     """
 
     status: HealthStatus = HealthStatus.OK
     message: str = ""
+    until: AwareDatetime | None = None
 
 
 class Manifest(DulModel):
