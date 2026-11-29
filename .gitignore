@@ -21,8 +21,5 @@ schemas/
 .DS_Store
 Thumbs.db
 
-# ClabPilot tracking file (local only)
-clabpilot.md
-
 # Local, private instructions for Claude (allowed to read, see CLAUDE.md)
 CLAUDE.local.md
