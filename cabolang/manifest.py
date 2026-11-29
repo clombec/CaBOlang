@@ -36,6 +36,7 @@ class ConfigFieldType(str, Enum):
     BOOL = "bool"
     CHOICE = "choice"
     MULTI_CHOICE = "multi_choice"
+    LIST = "list"          # a list of texts, for action parameters (e.g. ids)
 
 
 class Choice(DulModel):

@@ -28,6 +28,7 @@ ACTIONS: dict[str, str] = {
     "media_file.delete": "Delete a media file from its device",
     "media_file.copy_to": "Copy a media file to a folder",
     "device.clear": "Delete every media file of a device",
+    "device.refresh": "Read a device again right away",
 }
 
 CUSTOM_PREFIX = "x-"
