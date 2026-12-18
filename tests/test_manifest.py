@@ -95,3 +95,11 @@ def test_action_result_flags():
 def test_action_result_outcome_is_checked():
     with pytest.raises(ValidationError):
         ActionResult(outcome="maybe")
+
+
+def test_match_keys_default_to_none_and_refuse_an_empty_group(camera_manifest):
+    manifest = Manifest.model_validate(camera_manifest)
+    assert manifest.provides["media_file"].match_keys == []
+    camera_manifest["provides"]["media_file"]["match_keys"] = [[]]
+    with pytest.raises(ValidationError):
+        Manifest.model_validate(camera_manifest)

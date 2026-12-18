@@ -51,3 +51,11 @@ def test_device_round_trip_through_json():
 def test_unknown_device_kind_is_refused():
     with pytest.raises(ValidationError):
         Device(id="x", label="Grille-pain", device_kind="toaster", status="online")
+
+
+def test_media_file_may_name_its_patient_and_link(photo_row):
+
+    photo = MediaFile.model_validate({**photo_row, "patient": "186137",
+                                      "url": "https://example.org/files/1"})
+    assert photo.patient == "186137" and photo.url.endswith("/files/1")
+    assert MediaFile.model_validate(photo_row).patient is None

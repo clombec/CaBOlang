@@ -37,8 +37,9 @@ def check_manifest(manifest: Manifest | dict[str, Any]) -> list[str]:
     """Check a connector's manifest against this version of DUL.
 
     Checked: the manifest's own rules; its DUL version; for every provided
-    type this version knows, that the listed fields exist and that the
-    type's required fields are listed; that every show_if names a setting.
+    type this version knows, that the listed fields exist, that the
+    type's required fields are listed and that its match keys name listed
+    fields; that every show_if names a setting.
     Types and actions this version does not know are allowed.
 
     Args:
@@ -66,6 +67,10 @@ def check_manifest(manifest: Manifest | dict[str, Any]) -> list[str]:
         missing = sorted(required - set(support.fields))
         if missing:
             problems.append(f"{kind}: required fields not listed: {', '.join(missing)}")
+        for group in support.match_keys:
+            for key in group:
+                if key.split(".", 1)[0] not in support.fields:
+                    problems.append(f"{kind}: match key {key!r} is not a listed field")
     keys = {field.key for field in parsed.config_schema}
     for field in parsed.config_schema:
         for key in sorted(set(field.show_if) - keys):

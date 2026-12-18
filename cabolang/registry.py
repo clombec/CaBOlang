@@ -67,6 +67,11 @@ ACTIONS: dict[str, str] = {
     "gallery.create": "Create a photo gallery in a patient's file",
     "gallery.rename": "Change a gallery's title",
     "gallery.add_photo": "Upload one photo into a gallery",
+    "gallery.deposit_photo": (
+        "Put a patient's photo in the gallery of its day; without one, the connector "
+        "creates it if it lists gallery.create, else files the photo at the root of "
+        "the patient's file. The result tells where it went"
+    ),
     "photo.set_label": "Give a gallery photo its label",
 }
 

@@ -6,6 +6,10 @@ LogosParse, CaBOme…). Elle est codée dans le paquet **CaBOlang**.
 2026-11-29. Proposition à relire (voir CABO-54). Codé dans CaBOlang v0.1.0 : règles
 communes, manifeste, actions, `device` et `media_file` ; le reste viendra type par type.
 
+2026-12-18, DUL 0.3 (plan multi-connecteurs, CaBO `docs/PLAN_CONNECTEURS.md`) :
+clés de rapprochement dans le manifeste (§ 13), `patient.external_ids` et `url_file`
+codés, `media_file.patient` et `url`, `gallery.date`, action `gallery.deposit_photo`.
+
 Ce document recense toutes les données que les connecteurs peuvent fournir à CaBO et toutes les
 écritures que CaBO peut leur demander. Il couvre les connecteurs de logiciel métier
 (OrthoAdvance, Logosw, OralData) et les autres connecteurs (réseau local, SMS, mail,
@@ -165,6 +169,7 @@ Prothésistes, laboratoires, dentistes correspondants…
 | `birth_date` | date (pii) | Indispensable pour rapprocher Logosw et OralData | ? |
 | `sex` | enum{f, m, other} | | ? |
 | `mobile`, `email` | text (pii) | Coordonnées propres du patient | `get_patient_mobile` |
+| `external_ids` | dict | Ids du patient dans d'autres logiciels, par connecteur (`{"logos": "186137"}`) ; sert à le rapprocher entre connecteurs | — |
 | `address` | text (pii) | | ? |
 | `status` | enum{active, archived} | | `archive_delay` (indirect) |
 | `archive_delay` | int | Mois avant archivage | user_params |
@@ -536,7 +541,7 @@ restent tracés dans la base de CaBO (`FeeReminderAction`).
 |---|---|---|---|---|
 | **`photo_series`** (modèle de galerie) | `label`*, `labels` | text, list<ref<photo_label>> | Photos à prendre, dans l'ordre | photo_series |
 | **`photo_label`** | `label`*, `guide_image` | text, url | Image guide (CABO-20) | PhotosLibelles |
-| **`gallery`** | `patient`*, `title`, `date`, `url` | | | gallery_create |
+| **`gallery`** (ensemble daté de photos d'un patient : galerie OA, consultation OralData) | `patient`*, `title`, `date`, `url` | | `date` = le jour auquel il appartient (« la galerie du jour ») | gallery_create |
 | | `series` | ref<photo_series> | | |
 | **`photo`** | `gallery`*, `label`, `taken_at`, `file_name`, `url` | | | gallery_add_photo |
 | **`media_file`** (fichier brut d'un appareil) | `source`* | ref<device> | Appareil ou dossier d'origine | — (`camera_services`, dans CaBO) |
@@ -545,6 +550,8 @@ restent tracés dans la base de CaBO (`FeeReminderAction`).
 | | `size` | int | | |
 | | `media_kind` | enum{image, video, raw} | | |
 | | `has_thumbnail`, `copied` | bool | | |
+| | `patient` | text | Patient, si la source le connaît (id du connecteur métier) | — |
+| | `url` | url | Lien pour retrouver le fichier | — |
 | **`radiograph`** | `patient`*, `date`*, `url`, `viewer_url` | | | — |
 | | `rx_kind` | enum{panoramic, cephalometric, intraoral, cbct, other} | | — |
 | **`scan_3d`** | `patient`*, `date`*, `url`, `scan_kind` | | Empreinte optique (OralData ?) | — |
@@ -652,6 +659,7 @@ Règles communes à toutes les actions :
 | `task.update_field` | tâche, champ, valeur | OA `update_proth_act_receipt` | |
 | `gallery.create` / `gallery.rename` | patient, titre | OA | OralData ? |
 | `gallery.add_photo` | galerie, image, nom | OA | OralData ? |
+| `gallery.deposit_photo` | patient, image, nom, date | — | OA (galerie du jour, créée si besoin), OralData (consultation du jour, sinon racine du dossier) ; le résultat dit où la photo est allée |
 | `gallery.apply_series` | galerie, modèle | OA | |
 | `photo.set_label` | photo, libellé | OA | |
 | `fee_note.generate` | patient, échéances, destinataire, modèle, remise (dont envoi par mail) | OA `generate_fee_note` | — |
@@ -680,12 +688,22 @@ répond à `manifest()` :
 | `version` | text* | Version du connecteur |
 | `dul_version` | text* | Version de DUL qu'il respecte |
 | `machine` | text | Nom du PC où il tourne (un CaBOme par PC, plus tard) |
-| `provides` | dict type → {`fields`, `filters`, `freshness`} | Types fournis, champs remplis (principe 3) et fraîcheur : `live` (lu à la demande) ou `nightly` (copié la nuit) |
+| `provides` | dict type → {`fields`, `filters`, `freshness`, `match_keys`} | Types fournis, champs remplis (principe 3), fraîcheur : `live` (lu à la demande) ou `nightly` (copié la nuit), et clés de rapprochement (voir ci-dessous) |
 | `actions` | list<{name, params, idempotent}> | Écritures permises (§ 12) |
 | `task_kinds` | list<task_kind> | Genres de tâches nommés par le connecteur |
 | `config_schema` | list<config_field> | Réglages à afficher dans CaBO |
 | `deep_links` | bool par type | Le connecteur sait-il donner des `url` |
 | `health` | {status, message} | Connecté, identifiants refusés, appareil hors ligne… |
+
+**Clés de rapprochement (`match_keys`)**, DUL 0.3 : comment CaBO reconnaît qu'un
+enregistrement de ce connecteur et un d'un autre désignent la même chose, pour les
+fusionner. Liste essayée dans l'ordre ; chaque élément est un groupe de champs qui
+doivent tous être remplis et égaux ; un champ peut viser une clé d'un dictionnaire.
+Exemple pour `patient` chez OralData : `[["external_ids.logos"], ["last_name",
+"first_name", "birth_date"]]`. Vide : jamais fusionné.
+
+**Ce que sait faire un connecteur** est dit par les actions qu'il liste, jamais par un
+drapeau : seul un connecteur qui sait créer une galerie liste `gallery.create`.
 
 `config_field` : `key`, `label` (en français), `type` (text, url, host, folder, secret,
 int, bool, choice, multi_choice), `required`, `default`, `help`, `choices` (statiques, ou

@@ -104,11 +104,24 @@ class KindSupport(DulModel):
             on some records.
         filters: The read filters it accepts (e.g. "from", "to", "patient").
         freshness: live or nightly.
+        match_keys: How CaBO tells that a record of this connector and one of
+            another connector are the same thing, to merge them. Tried in
+            order; each is a group of fields that must all be equal and
+            filled. A field may name one key of a dict field, e.g.
+            [["external_ids.logos"], ["last_name", "first_name", "birth_date"]].
+            Empty: records of this type are never merged.
     """
 
     fields: list[NonEmptyText] = Field(default_factory=list)
     filters: list[NonEmptyText] = Field(default_factory=list)
     freshness: Freshness = Freshness.LIVE
+    match_keys: list[list[NonEmptyText]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_match_keys(self) -> Self:
+        if any(not group for group in self.match_keys):
+            raise ValueError("a match key group needs at least one field")
+        return self
 
 
 class ActionSpec(DulModel):
@@ -172,7 +185,9 @@ class Manifest(DulModel):
         machine: Name of the computer it runs on (one CaBOme per PC later).
         provides: DUL type name -> what it provides for it. A type unknown to
             the reader is ignored.
-        actions: The actions it can do.
+        actions: The actions it can do. What a connector can do is said by the
+            actions it lists, never by a flag: e.g. only a connector able to
+            create a gallery lists "gallery.create".
         config_schema: The settings CaBO must show for it.
         health: Its current state.
     """

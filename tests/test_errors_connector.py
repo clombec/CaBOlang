@@ -6,7 +6,7 @@ Tests of the shared errors and of the in-process connector contract.
 """
 import pytest
 
-from cabolang import ActionRequest, ActionResult, Manifest, Outcome
+from cabolang import DUL_VERSION, ActionRequest, ActionResult, Manifest, Outcome
 from cabolang.connector import Connector, ConnectorSession, load_connector
 from cabolang.errors import DulError, NotProvided, RecordChanged, SourceError, SourceUnavailable
 
@@ -33,7 +33,7 @@ class _Session(ConnectorSession):
 class _Connector(Connector):
     def manifest(self):
         return Manifest(connector_id="fake", label="Fake", category="other",
-                        version="1.0.0", dul_version="0.2.0")
+                        version="1.0.0", dul_version=DUL_VERSION)
 
     def open(self, **options):
         return _Session()

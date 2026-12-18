@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import Field
 
-from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, pii
+from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, Url, pii
 
 # ── People ───────────────────────────────────────────────────────────────────
 
@@ -76,10 +76,16 @@ class Patient(DulRecord):
         display_name: As the software shows it.
         first_name, last_name: Names.
         mobile: The patient's own mobile phone.
+        email: The patient's own email address.
+        birth_date: Date of birth; with the names, a fallback to match a
+            patient between two connectors.
+        external_ids: The patient's ids in other software, by connector id,
+            e.g. {"logos": "186137"}; what matches it between connectors.
         color: The patient's color.
         archive_delay: Months before archiving.
         stats_group: The statistics group's label (e.g. "traitement").
         coverage_type: Social coverage type (e.g. "CMU").
+        url_file: Link to the patient's (administrative) file.
         url_clinical: Link to the patient's clinical file.
     """
 
@@ -87,10 +93,14 @@ class Patient(DulRecord):
     first_name: str | None = pii()
     last_name: str | None = pii()
     mobile: str | None = pii()
+    email: str | None = pii()
+    birth_date: dt.date | None = pii()
+    external_ids: dict[str, str] | None = None
     color: str | None = None
     archive_delay: int | None = None
     stats_group: str | None = None
     coverage_type: str | None = None
+    url_file: Url | None = None
     url_clinical: str | None = None
 
 
@@ -466,10 +476,12 @@ class PhotoSeries(DulRecord):
 
 
 class Gallery(DulRecord):
-    """A patient's photo gallery.
+    """A dated set of a patient's photos: an OrthoAdvance gallery, an
+    OralData consultation…
 
     Attributes:
         patient: The patient's id.
+        date: The day it belongs to; what "the gallery of the day" means.
         number: The gallery's number in the patient's file.
         uuid: The source's other id for it.
         title: Its title.
@@ -479,6 +491,7 @@ class Gallery(DulRecord):
     """
 
     patient: Ref
+    date: dt.date | None = None
     number: str | None = None
     uuid: str | None = None
     title: str | None = None

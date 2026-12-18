@@ -98,3 +98,19 @@ def test_check_records_reports_type_not_provided(camera_manifest):
 
 def test_check_records_skips_unknown_types(camera_manifest):
     assert check_records("x-cab1.autoclave_log", [{"weird": 1}], camera_manifest) == []
+
+
+def test_check_manifest_accepts_match_keys_on_listed_fields(camera_manifest):
+    camera_manifest["provides"]["patient"] = {
+        "fields": ["last_name", "first_name", "birth_date", "external_ids"],
+        "match_keys": [["external_ids.logos"], ["last_name", "first_name", "birth_date"]],
+    }
+    assert check_manifest(camera_manifest) == []
+
+
+def test_check_manifest_reports_match_key_not_listed(camera_manifest):
+    camera_manifest["provides"]["patient"] = {
+        "fields": ["last_name"], "match_keys": [["external_ids.oraldata"]],
+    }
+    assert check_manifest(camera_manifest) == [
+        "patient: match key 'external_ids.oraldata' is not a listed field"]

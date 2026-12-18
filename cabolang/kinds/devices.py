@@ -10,7 +10,7 @@ from enum import Enum
 
 from pydantic import AwareDatetime, NonNegativeInt
 
-from ..base import DulRecord, NonEmptyText, Ref
+from ..base import DulRecord, NonEmptyText, Ref, Url
 
 
 class DeviceKind(str, Enum):
@@ -77,6 +77,9 @@ class MediaFile(DulRecord):
         media_kind: What it holds.
         has_thumbnail: Whether a thumbnail can be read.
         copied: Whether the connector already copied it to its copy folder.
+        patient: The patient it belongs to, when the source knows it (an id
+            of the practice software's connector).
+        url: A link to find the file again (e.g. in the patient's file).
     """
 
     source: Ref
@@ -87,3 +90,5 @@ class MediaFile(DulRecord):
     media_kind: MediaKind | None = None
     has_thumbnail: bool | None = None
     copied: bool | None = None
+    patient: str | None = None
+    url: Url | None = None

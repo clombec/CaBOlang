@@ -11,9 +11,11 @@ import pytest
 from pydantic import ValidationError
 
 from cabolang import KINDS, parse_records, pii_fields
+from cabolang.registry import ACTIONS
 from cabolang.kinds import (
     Appointment,
     DayTemplate,
+    Gallery,
     Installment,
     Patient,
     PlanningDay,
@@ -81,3 +83,22 @@ def test_parse_records_of_a_practice_kind():
     [income] = parse_records("daily_income", [{"id": "2026-12-01", "date": "2026-12-01",
                                                "amount": "1250.00"}])
     assert income.amount == Decimal("1250.00")
+
+
+def test_patient_contact_and_ids_from_dul_0_3():
+    patient = Patient(id="186137", last_name="Test", email="test@example.org",
+                      birth_date="2012-03-04", external_ids={"oraldata": "od-1"},
+                      url_file="https://example.org/patients/186137")
+    assert patient.birth_date == date(2012, 3, 4)
+    assert patient.external_ids == {"oraldata": "od-1"}
+    assert {"email", "birth_date"} <= pii_fields(Patient)
+    assert Patient(id="1").external_ids is None
+
+
+def test_gallery_has_its_day():
+    assert Gallery(id="g1", patient="1", date="2026-12-18").date == date(2026, 12, 18)
+    assert Gallery(id="g2", patient="1").date is None
+
+
+def test_deposit_photo_action_is_known():
+    assert "gallery.deposit_photo" in ACTIONS
