@@ -15,6 +15,10 @@ qui est le patient (nom, prénom, téléphone, email, adresse, date de naissance
 codé. **Seul `patient` porte l'identité** ; les autres types ne désignent un patient que par son
 id (vérifié par `cabolang.testing.check_identity`). Le texte libre reste `pii` sans `identity`.
 
+2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
+fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
+page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
+
 Ce document recense toutes les données que les connecteurs peuvent fournir à CaBO et toutes les
 écritures que CaBO peut leur demander. Il couvre les connecteurs de logiciel métier
 (OrthoAdvance, Logosw, OralData) et les autres connecteurs (réseau local, SMS, mail,

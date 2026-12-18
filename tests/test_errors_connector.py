@@ -47,6 +47,11 @@ def test_connector_defaults_and_session_context():
     assert connector.check_connection().status.value == "ok"
     with pytest.raises(ValueError):
         connector.configure({"x": 1})
+    assert connector.needs_authorization() is False
+    with pytest.raises(ValueError):
+        connector.authorization_start()
+    with pytest.raises(ValueError):
+        connector.authorization_finish("http://127.0.0.1/callback?code=x")
     with connector.open() as session:
         assert session.do(ActionRequest(action="x")).outcome is Outcome.NOT_SENT
     assert _Session.closed

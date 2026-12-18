@@ -154,6 +154,48 @@ class Connector(ABC):
         """
         return []
 
+    # ── A person's consent (OAuth), given once per machine from CaBO ────────
+
+    def needs_authorization(self) -> bool:
+        """Whether the source needs a person's consent before it can be read.
+
+        Returns:
+            True for a connector whose access a person grants in a browser
+            (OAuth); False by default.
+        """
+        return False
+
+    def authorization_start(self) -> str:
+        """Start a consent: CaBO opens the returned address in a browser.
+
+        A connector whose redirect address is on this machine may also wait
+        for the browser's return there by itself (see authorization_finish).
+
+        Returns:
+            The consent page's address.
+
+        Raises:
+            ValueError: If it cannot start (e.g. settings missing; French message).
+        """
+        raise ValueError("Ce connecteur ne demande pas d'autorisation.")
+
+    def authorization_finish(self, callback_url: str | None = None) -> Health:
+        """Finish the consent started last.
+
+        Args:
+            callback_url: The address the browser reached after the consent,
+                pasted by the person; None when the connector caught it
+                itself (it then says whether it did).
+
+        Returns:
+            The state afterwards (OK once authorized).
+
+        Raises:
+            ValueError: If the consent failed or was not started (French
+                message). The address holds a one-time code: never log it.
+        """
+        raise ValueError("Ce connecteur ne demande pas d'autorisation.")
+
 
 def load_connector(name: str | None = None) -> Connector | None:
     """Return an instance of an installed in-process connector.
