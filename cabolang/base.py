@@ -26,6 +26,7 @@ from pydantic import (
 )
 
 PII_KEY = "pii"
+IDENTITY_KEY = "identity"
 
 # A required, non-blank text: an id, a label.
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -43,13 +44,17 @@ Ref = NonEmptyText
 Tags = list[NonEmptyText]
 
 
-def pii(**kwargs: Any) -> Any:
+def pii(identity: bool = False, **kwargs: Any) -> Any:
     """Declare a field holding personal data (name, phone, free text…).
 
     CaBO keeps such fields out of anonymous statistics, logs and what it sends
     to an AI model.
 
     Args:
+        identity: The field tells who the patient is (name, phone, email,
+            address, birth date), not free text. Only the patient type should
+            carry identity: other types refer to a patient by its id, and CaBO
+            keeps identities in one encrypted place.
         **kwargs: Any other argument of pydantic's Field (default, description…).
 
     Returns:
@@ -61,6 +66,8 @@ def pii(**kwargs: Any) -> Any:
     """
     extra = dict(kwargs.pop("json_schema_extra", None) or {})
     extra[PII_KEY] = True
+    if identity:
+        extra[IDENTITY_KEY] = True
     kwargs.setdefault("default", None)
     return Field(json_schema_extra=extra, **kwargs)
 
@@ -77,6 +84,22 @@ def pii_fields(model: type[BaseModel]) -> set[str]:
     return {
         name for name, info in model.model_fields.items()
         if isinstance(info.json_schema_extra, dict) and info.json_schema_extra.get(PII_KEY)
+    }
+
+
+def identity_fields(model: type[BaseModel]) -> set[str]:
+    """Return the names of a model's fields that tell who a patient is.
+
+    Args:
+        model: A DUL model class.
+
+    Returns:
+        The names of its fields declared with pii(identity=True).
+    """
+    return {
+        name for name, info in model.model_fields.items()
+        if isinstance(info.json_schema_extra, dict)
+        and info.json_schema_extra.get(IDENTITY_KEY)
     }
 
 

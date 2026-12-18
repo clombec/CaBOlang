@@ -5,7 +5,7 @@ testing.py
 Conformance checks every connector runs in its own tests, so that all of them
 follow DUL the same way:
 
-    from cabolang.testing import check_manifest, check_records
+    from cabolang.testing import check_identity, check_manifest, check_records
 
     def test_manifest():
         assert check_manifest(connector.manifest()) == []
@@ -18,7 +18,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from .base import declared_fields
+from .base import declared_fields, identity_fields
 from .manifest import Manifest
 from .registry import is_custom, model_for
 from .version import DUL_VERSION, is_compatible
@@ -115,3 +115,26 @@ def check_records(kind: str, rows: Iterable[dict[str, Any]],
         for name in sorted(filled - listed):
             problems.append(f"{kind}[{index}]: field {name!r} filled but not in the manifest")
     return problems
+
+
+def check_identity(kind: str, rows: Iterable[dict[str, Any]]) -> list[str]:
+    """Check that records of a type other than patient carry no identity.
+
+    Only the patient type tells who a patient is (name, phone, email,
+    address, birth date); other types refer to a patient by its id. Free text
+    (notes) is personal data but not identity, and is not checked.
+
+    Args:
+        kind: The DUL type name.
+        rows: The records as the connector sends them (JSON objects).
+
+    Returns:
+        The problems found; empty when the records are anonymous.
+    """
+    model = model_for(kind)
+    if kind == "patient" or model is None:
+        return []
+    fields = sorted(identity_fields(model))
+    return [f"{kind}[{index}]: identity field {name!r} filled outside patient"
+            for index, row in enumerate(rows)
+            for name in fields if row.get(name) not in (None, "")]

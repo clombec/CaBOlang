@@ -9,7 +9,7 @@ import json
 
 from cabolang import DUL_VERSION
 from cabolang.schema import build_schemas, main
-from cabolang.testing import check_manifest, check_records
+from cabolang.testing import check_identity, check_manifest, check_records
 
 
 def test_every_type_and_message_has_a_schema():
@@ -114,3 +114,23 @@ def test_check_manifest_reports_match_key_not_listed(camera_manifest):
     }
     assert check_manifest(camera_manifest) == [
         "patient: match key 'external_ids.oraldata' is not a listed field"]
+
+
+def test_identity_only_in_patient():
+    rows = [{"id": "1", "date": "2027-03-23", "patient": "42"},
+            {"id": "2", "date": "2027-03-23", "patient_display_name": "NOM Prénom"}]
+    assert check_identity("appointment", rows) == [
+        "appointment[1]: identity field 'patient_display_name' filled outside patient"]
+    assert check_identity("patient", [{"id": "1", "last_name": "NOM"}]) == []
+    # Free text is personal data, not identity.
+    assert check_identity("patient_note", [{"id": "1", "patient": "1", "text": "x"}]) == []
+    assert check_identity("not_a_kind", [{"last_name": "x"}]) == []
+
+
+def test_identity_fields_of_patient():
+    from cabolang import identity_fields, pii_fields
+    from cabolang.kinds.practice import Patient, PatientNote
+
+    assert identity_fields(Patient) == {"display_name", "first_name", "last_name", "mobile",
+                                        "email", "birth_date", "address"}
+    assert identity_fields(PatientNote) == set() and pii_fields(PatientNote) == {"text"}

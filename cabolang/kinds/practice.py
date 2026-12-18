@@ -77,6 +77,7 @@ class Patient(DulRecord):
         first_name, last_name: Names.
         mobile: The patient's own mobile phone.
         email: The patient's own email address.
+        address: The patient's postal address, on one line.
         birth_date: Date of birth; with the names, a fallback to match a
             patient between two connectors.
         external_ids: The patient's ids in other software, by connector id,
@@ -89,12 +90,13 @@ class Patient(DulRecord):
         url_clinical: Link to the patient's clinical file.
     """
 
-    display_name: str | None = pii()
-    first_name: str | None = pii()
-    last_name: str | None = pii()
-    mobile: str | None = pii()
-    email: str | None = pii()
-    birth_date: dt.date | None = pii()
+    display_name: str | None = pii(identity=True)
+    first_name: str | None = pii(identity=True)
+    last_name: str | None = pii(identity=True)
+    mobile: str | None = pii(identity=True)
+    email: str | None = pii(identity=True)
+    birth_date: dt.date | None = pii(identity=True)
+    address: str | None = pii(identity=True)
     external_ids: dict[str, str] | None = None
     color: str | None = None
     archive_delay: int | None = None
@@ -221,7 +223,7 @@ class Appointment(DulRecord):
     start: dt.time | None = None
     duration: Minutes | None = None
     patient: str | None = None
-    patient_display_name: str | None = pii()
+    patient_display_name: str | None = pii(identity=True)
     practitioner: str | None = None
     chair: str | None = None
     slot_type: str | None = None
@@ -337,7 +339,7 @@ class Task(DulRecord):
 
     kind: NonEmptyText
     patient: str | None = None
-    patient_name: str | None = pii()
+    patient_name: str | None = pii(identity=True)
     patient_url: str | None = None
     title: str | None = None
     text: str | None = pii()

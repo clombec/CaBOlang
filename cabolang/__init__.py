@@ -9,7 +9,7 @@ specification is CABO_DATA_CONTRACT.md; this package is its code.
 from importlib.metadata import PackageNotFoundError, version as _package_version
 
 from .actions import ActionRequest, ActionResult, Outcome
-from .base import DulModel, DulRecord, declared_fields, pii, pii_fields
+from .base import DulModel, DulRecord, declared_fields, identity_fields, pii, pii_fields
 from .connector import Connector, ConnectorSession, load_connector
 from .errors import DulError, NotProvided, RecordChanged, SourceError, SourceUnavailable
 from .manifest import (
@@ -39,5 +39,5 @@ __all__ = [
     "DUL_VERSION", "DulModel", "DulRecord",
     "Freshness", "Health", "HealthStatus", "KINDS", "KindSupport", "Manifest", "Outcome",
     "declared_fields", "is_compatible", "is_custom", "model_for", "parse_records", "pii",
-    "pii_fields",
+    "identity_fields", "pii_fields",
 ]

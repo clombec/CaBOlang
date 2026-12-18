@@ -10,6 +10,11 @@ communes, manifeste, actions, `device` et `media_file` ; le reste viendra type p
 clés de rapprochement dans le manifeste (§ 13), `patient.external_ids` et `url_file`
 codés, `media_file.patient` et `url`, `gallery.date`, action `gallery.deposit_photo`.
 
+2026-12-18, DUL 0.3.1 (décision 10 du plan) : marqueur `identity` sur les champs qui disent
+qui est le patient (nom, prénom, téléphone, email, adresse, date de naissance), `patient.address`
+codé. **Seul `patient` porte l'identité** ; les autres types ne désignent un patient que par son
+id (vérifié par `cabolang.testing.check_identity`). Le texte libre reste `pii` sans `identity`.
+
 Ce document recense toutes les données que les connecteurs peuvent fournir à CaBO et toutes les
 écritures que CaBO peut leur demander. Il couvre les connecteurs de logiciel métier
 (OrthoAdvance, Logosw, OralData) et les autres connecteurs (réseau local, SMS, mail,
@@ -69,7 +74,10 @@ OrthoAdvance ne la fournit pas (ou pas encore), ou `?` si c'est à vérifier.
      le manifeste.
 10. **Données personnelles.** Chaque champ porte un marqueur `pii` (nom, téléphone, texte
     libre…). CaBO sait ainsi quoi exclure des statistiques anonymes, des logs et des envois
-    à Claude.
+    à Claude. Les champs qui disent **qui** est le patient portent en plus
+    `identity` : ils n'existent que dans `patient`, que CaBO range dans un seul coffre chiffré
+    ; tout le reste ne connaît que des ids. (OrthoAdvance a encore `patient_display_name` et
+    `patient_name` hors de `patient` : à retirer plus tard.)
 
 ### Types de base des champs
 
