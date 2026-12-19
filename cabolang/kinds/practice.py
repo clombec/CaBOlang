@@ -253,53 +253,6 @@ class Appointment(DulRecord):
     url: str | None = None
 
 
-class DisplaySetting(DulRecord):
-    """One named item of the software's display settings and its color (a slot
-    type, an appointment type…), so CaBO shows things as the software does.
-
-    Attributes:
-        group: The list it belongs to, as the connector names it
-            (e.g. "slot_types", "appointment_types"); new lists need no change.
-        name: The item's name, as shown.
-        color: Its color, as given.
-    """
-
-    group: NonEmptyText
-    name: str
-    color: str | None = None
-
-
-class PlanningColumn(DulModel):
-    """One column of a day's planning view.
-
-    Attributes:
-        key: Stable key: a known one (patient_id, patient, echeance,
-            amount_due…) or the column's label.
-        label: Its header, as the software shows it.
-    """
-
-    key: NonEmptyText
-    label: str
-
-
-class PlanningDay(DulRecord):
-    """One day's planning view, with the columns the software is set to show.
-
-    Attributes:
-        date: The day (its id too, "YYYY-MM-DD").
-        columns: Every column, in the software's order.
-        rows: One per appointment: column key -> text.
-        missing_columns: Required columns the software does not export.
-        config_url: The software's page choosing the columns.
-    """
-
-    date: dt.date
-    columns: list[PlanningColumn] = Field(default_factory=list)
-    rows: list[dict[str, Any]] = Field(default_factory=list)
-    missing_columns: list[PlanningColumn] = Field(default_factory=list)
-    config_url: str | None = None
-
-
 # ── Tasks ────────────────────────────────────────────────────────────────────
 
 
@@ -565,9 +518,8 @@ class PatientStageCount(DulRecord):
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "LabAct", "Patient",
-    "PatientNote", "PatientStageCount", "Person", "PersonRole", "Phase", "PhotoLabel",
-    "PhotoSeries",
-    "PlanningColumn", "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory",
-    "TaskList", "TemplateSlot", "TreatmentStage",
+    "FeeNoteForm", "Gallery", "Installment", "LabAct", "Patient", "PatientNote",
+    "PatientStageCount", "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries",
+    "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
+    "TreatmentStage",
 ]

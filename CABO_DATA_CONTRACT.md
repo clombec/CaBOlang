@@ -40,6 +40,11 @@ patient par son id seulement ; `task.fields` disparaît ; actions `lab_act.creat
 `task.update_field` et `task.completion_form` ; `act_type` perd `task_kind` et gagne
 `default_prosthetist`.
 
+2026-12-19, DUL 0.8.0 (étape 6b, 5 : le reste, 1re partie) : `planning_day` et
+`display_setting` disparaissent ; le planning du jour est construit par CaBO à partir de
+`appointment` (rendez-vous d'un jour : `from` = `to`), et les couleurs viennent de
+`slot_type` et `appointment_type`.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -359,32 +364,27 @@ Ce format sert au planning du jour, au calendrier, à l'historique et aux statis
 | Champ | Type | Description | OA aujourd'hui |
 |---|---|---|---|
 | `date` | date* | | daily_calendar `date` |
-| `start` | time* | | `startminutes` / planning_day `time` |
+| `start` | time* | | `startminutes` |
 | `duration` | minutes* | | `duration` |
 | `patient` | ref<patient> | Vide pour une pause ou un bloc | `patient_id` |
-| `patient_display_name` | text (pii) | Utile quand `patient` est incertain | planning_day `patient`, rdvs_all |
+| `patient_display_name` | text (pii) | Utile quand `patient` est incertain | rdvs_all |
 | `patient_candidates` | list<ref<patient>> | Les patients possibles quand le logiciel ne sait pas (homonymes) ; `patient` est alors vide | `get_user_rdv_records_checked` « unresolved » |
 | `practitioner` | ref<person> | | `praticien_id` |
 | `assistant` | ref<person> | Nouveau champ, vide chez OA | — |
-| `chair` | ref<chair> | | `fauteuil` / planning_day `chair` |
-| `appointment_type` | ref<appointment_type> | | planning_day `procedure_type` |
-| `slot_type` | ref<slot_type> | | `metatype` / planning_day `slot` |
+| `chair` | ref<chair> | | `fauteuil` |
+| `appointment_type` | ref<appointment_type> | | `procedure_type` |
+| `slot_type` | ref<slot_type> | | `metatype` / `slot` |
 | `phases` | list<phase> | Seulement si différentes de celles de la plage | — |
 | `status` | enum{planned, confirmed, arrived, in_chair, done, missed, cancelled, late} | | ? |
 | `is_block` | bool | Pause, rdv perso, bloc administratif | déduit (pas de patient) |
-| `office_comment` | text (pii) | Commentaire du secrétariat | planning_day `office_comment` |
-| `interventions` | list<text> | « Photos », « Empreintes » | planning_day `interventions` |
 | `treatment` | ref<treatment> | | — |
 | `url` | url | Ouvre le rdv dans le logiciel | user_rdvs_list `abspath` |
-| `display` | list<display_cell> | Colonnes du planning du jour, voir § 4.2 | planning_day (toutes les colonnes) |
 | `created_at` | datetime | | ? |
 
-Chez OA, le connecteur fusionne trois sources :
-- `daily_calendar`, qui donne les id patients ;
-- `planning_day`, qui donne les colonnes d'affichage ;
-- `rdvs_all`, qui donne l'historique sans id patient.
-
-C'est le connecteur qui fait cette fusion, et plus CaBO.
+Chez OA, l'historique (`get_user_rdv_records`) donne les types sans les heures, l'agenda
+(`get_daily_events`) les heures sans les types : pour un seul jour (`from` = `to`), le
+connecteur complète l'historique avec l'agenda (heure, durée, fauteuil, praticien). Le
+planning du jour est construit par CaBO à partir de ces rendez-vous (DUL 0.8.0).
 
 **Filtres standard** d'`appointment` (un connecteur déclare ceux qu'il applique) :
 
@@ -397,33 +397,6 @@ C'est le connecteur qui fait cette fusion, et plus CaBO.
 | `include_cancelled` | Garder les rendez-vous annulés (exclus par défaut) |
 
 Un connecteur peut avoir des filtres à lui en plus (OA : `scope`, `days`, `checked`).
-
-### 4.2 `display_cell`, les colonnes d'affichage d'un rendez-vous
-
-Elles reproduisent le planning du jour configuré dans le logiciel.
-
-| Champ | Type | Description | OA aujourd'hui |
-|---|---|---|---|
-| `key` | text* | Clé stable : une clé connue (ci-dessous) ou le libellé de la colonne | clés de `urls.yaml` |
-| `label` | text* | En-tête affiché | label de l'export |
-| `value` | text | Texte affiché | |
-| `typed_value` | selon la clé | Valeur exploitable (ex. un montant) | — (CaBO reparse le texte) |
-| `color` | color | | — (CaBO la cherche dans DisplaySetting) |
-
-Clés connues de CaBO, dont les autres modules se servent :
-
-| Clé | `typed_value` |
-|---|---|
-| `amount_due` | `money` |
-| `next_installment` | `{date, amount}` |
-| `prior_approval` | `ref<prior_approval>` |
-| `interventions` | — |
-| `office_comment` | — |
-
-Les autres colonnes sont affichées sans être interprétées.
-
-Le manifeste donne aussi `display_config_url`, la page du logiciel où l'on choisit ces
-colonnes.
 
 ### 4.3 Rendez-vous au patient incertain
 

@@ -21,7 +21,6 @@ from cabolang.kinds import (
     LabAct,
     Patient,
     PatientStageCount,
-    PlanningDay,
     SlotType,
     Task,
     TreatmentStage,
@@ -31,7 +30,7 @@ from cabolang.schema import build_schemas
 
 def test_every_practice_kind_is_registered_and_exported_as_schema():
     schemas = build_schemas()
-    for kind in ("patient", "appointment", "task", "installment", "planning_day",
+    for kind in ("patient", "appointment", "task", "installment",
                  "patient_stage_count", "gallery", "fee_note_form", "day_template"):
         assert kind in KINDS and kind in schemas
 
@@ -96,13 +95,6 @@ def test_lab_act():
     assert "comment" in pii_fields(LabAct) and "patient" not in pii_fields(LabAct)
     with pytest.raises(ValidationError):
         LabAct(id="x", lab_duration=-1)
-
-
-def test_planning_day_rows_are_free():
-    day = PlanningDay(id="2026-12-01", date="2026-12-01",
-                      columns=[{"key": "time", "label": "Heure"}],
-                      rows=[{"time": "09:00", "Remarque": "VIP"}])
-    assert day.rows[0]["Remarque"] == "VIP"
 
 
 def test_parse_records_of_a_practice_kind():
