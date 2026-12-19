@@ -30,6 +30,10 @@ qui disparaît. Filtres standard d'`appointment` (§ 4.1). `appointment_type` ga
 règle dans CaBO, par id (« Catégories de rendez-vous »). Un rendez-vous annulé est gardé avec
 `cancelled`.
 
+2026-12-19, DUL 0.6.0 (étape 6b, 3 : les statistiques) : `native_stat` (le tableau mensuel
+d'OA) est remplacé par `patient_stage_count` (mois, étape `treatment` / `retention` /
+`monitoring`, rang dans l'étape, nombre de patients), § 10.1.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -628,15 +632,19 @@ Les connecteurs fournissent les données brutes et les statistiques natives du l
 Les indicateurs sont calculés par les modules génériques de CaBO, à partir des types
 ci-dessus. Ils sont donc les mêmes pour tous les cabinets.
 
-### 10.1 `native_stat`, les statistiques natives du logiciel
+### 10.1 `patient_stage_count`, les patients par étape du traitement
+
+Remplace `native_stat` (DUL 0.6.0). Un nombre de patients, un mois, une étape.
 
 | Champ | Type | Description | OA aujourd'hui |
 |---|---|---|---|
-| `name` | text* | « Semestre 1 », « Contention 1 » | stat_periodes (ligne) |
-| `tags` | tags | Pour que CaBO sache s'en servir | — |
-| `period_start`, `period_end` | date* | Mois | stat_periodes (colonne) |
-| `value` | decimal* | | cellule |
-| `unit` | text | `count`, `eur`… | — |
+| `month` | date* | Premier jour du mois | stat_periodes (colonne) |
+| `stage` | enum{treatment, retention, monitoring}* | Étape | ligne |
+| `step` | entier ≥ 1 | Semestre de traitement (vide : au-delà), phase de contention (1, 2) | « Semestre n », « Contention n » |
+| `count` | entier ≥ 0* | Nombre de patients | cellule |
+
+Seul OrthoAdvance le fournit aujourd'hui ; CaBO pourra le calculer plus tard à partir de
+l'historique des rendez-vous.
 
 ### 10.2 Indicateurs de CaBO et types dont ils ont besoin
 
@@ -644,7 +652,7 @@ ci-dessus. Ils sont donc les mêmes pour tous les cabinets.
 |---|---|
 | Recettes jour / mois / année / comparaisons | `daily_income` |
 | Impayés sur 3 mois + courbe | `installment` (`amount_remaining`) |
-| Prévision CA | `installment`, `native_stat`, `patient.stats_group`, `fee_rate` |
+| Prévision CA | `installment`, `patient_stage_count`, `patient.stats_group`, `fee_rate` |
 | Durées de traitement, conversion bilan → traitement, entonnoir | `appointment` (historique) + étiquettes des types, `patient` |
 | CS / bilans à venir | `appointment` (futur) + étiquettes |
 | Stocks hebdomadaires de patients par groupe | `patient.stats_group` + `patient_group.tags` |

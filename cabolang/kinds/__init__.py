@@ -17,9 +17,9 @@ from .practice import (
     FeeNoteForm,
     Gallery,
     Installment,
-    NativeStat,
     Patient,
     PatientNote,
+    PatientStageCount,
     Person,
     PersonRole,
     Phase,
@@ -33,12 +33,14 @@ from .practice import (
     TaskCategory,
     TaskList,
     TemplateSlot,
+    TreatmentStage,
 )
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
     "Device", "DeviceKind", "DeviceStatus", "DisplaySetting", "FeeNoteForm", "Gallery",
-    "Installment", "MediaFile", "MediaKind", "NativeStat", "Patient", "PatientNote", "Person",
-    "PersonRole", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay",
-    "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
+    "Installment", "MediaFile", "MediaKind", "Patient", "PatientNote", "PatientStageCount",
+    "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn",
+    "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
+    "TreatmentStage",
 ]

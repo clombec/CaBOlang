@@ -505,24 +505,37 @@ class Gallery(DulRecord):
 # ── Statistics ───────────────────────────────────────────────────────────────
 
 
-class NativeStat(DulRecord):
-    """One value of the software's own statistics.
+class TreatmentStage(str, Enum):
+    """A stage of an orthodontic treatment."""
+
+    TREATMENT = "treatment"
+    RETENTION = "retention"
+    MONITORING = "monitoring"
+
+
+class PatientStageCount(DulRecord):
+    """How many patients were at one stage of their treatment during a month.
 
     Attributes:
-        name: The statistic, e.g. "Semestre 1".
-        period_start: First day of the period (a month).
-        value: The value.
+        month: The month's first day.
+        stage: The stage (TreatmentStage).
+        step: The rank within the stage, if any: the semester of treatment
+            (1, 2…; empty for beyond the last one counted), the retention
+            phase (1, 2).
+        count: The number of patients.
     """
 
-    name: NonEmptyText
-    period_start: dt.date
-    value: Decimal
+    month: dt.date
+    stage: TreatmentStage
+    step: int | None = Field(default=None, ge=1)
+    count: int = Field(ge=0)
 
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Patient",
-    "PatientNote", "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries",
+    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "Patient",
+    "PatientNote", "PatientStageCount", "Person", "PersonRole", "Phase", "PhotoLabel",
+    "PhotoSeries",
     "PlanningColumn", "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory",
-    "TaskList", "TemplateSlot",
+    "TaskList", "TemplateSlot", "TreatmentStage",
 ]

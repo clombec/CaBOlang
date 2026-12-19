@@ -42,7 +42,7 @@ KINDS: dict[str, type[DulRecord]] = {
     "photo_label": kinds.PhotoLabel,
     "photo_series": kinds.PhotoSeries,
     "gallery": kinds.Gallery,
-    "native_stat": kinds.NativeStat,
+    "patient_stage_count": kinds.PatientStageCount,
 }
 
 # Action name -> what it does. Its parameters are described by the connector's

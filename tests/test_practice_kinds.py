@@ -19,9 +19,11 @@ from cabolang.kinds import (
     Gallery,
     Installment,
     Patient,
+    PatientStageCount,
     PlanningDay,
     SlotType,
     Task,
+    TreatmentStage,
 )
 from cabolang.schema import build_schemas
 
@@ -29,7 +31,7 @@ from cabolang.schema import build_schemas
 def test_every_practice_kind_is_registered_and_exported_as_schema():
     schemas = build_schemas()
     for kind in ("patient", "appointment", "task", "installment", "planning_day",
-                 "native_stat", "gallery", "fee_note_form", "day_template"):
+                 "patient_stage_count", "gallery", "fee_note_form", "day_template"):
         assert kind in KINDS and kind in schemas
 
 
@@ -134,3 +136,13 @@ def test_persons_and_staff_groups_from_dul_0_4():
     assert group.members == []
     assert identity_fields(Person) == set()  # staff names are not patients' data
     assert "partner" not in KINDS and {"person", "staff_group"} <= set(KINDS)
+
+
+def test_patient_stage_count():
+    count = PatientStageCount(id="t1", month="2026-06-01", stage="treatment", step=1, count=12)
+    assert count.stage is TreatmentStage.TREATMENT and count.month == date(2026, 6, 1)
+    assert PatientStageCount(id="m", month="2026-06-01", stage="monitoring", count=0).step is None
+    for bad in ({"step": 0}, {"count": -1}, {"stage": "semestre"}):
+        with pytest.raises(ValidationError):
+            PatientStageCount(**{"id": "x", "month": "2026-06-01", "stage": "treatment",
+                                 "count": 1, **bad})
