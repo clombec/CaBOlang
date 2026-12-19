@@ -16,6 +16,7 @@ from cabolang.kinds import (
     Appointment,
     AppointmentType,
     DayTemplate,
+    FeeNoteForm,
     Gallery,
     Installment,
     LabAct,
@@ -153,3 +154,15 @@ def test_a_task_names_nobody():
     task = Task(id="1", kind="task", patient="3135", assigned_to="7")
     assert "patient_name" not in Task.model_fields and "assigned_to_name" not in Task.model_fields
     assert task.patient == "3135"
+
+
+def test_fee_note_form_is_typed():
+    form = FeeNoteForm(id="7", patient="7", installments=[{"id": "/e/1", "amount": "450,00"}],
+                       recipients=[{"id": "/users/7", "label": "Le patient"}])
+    assert form.installments[0].amount == "450,00" and form.installments[0].checked is False
+    assert form.recipients[0].label == "Le patient"
+
+
+def test_gallery_created_is_a_datetime():
+    gallery = Gallery(id="/users/1/galleries/3", patient="1", created="2026-11-15T10:47:00")
+    assert gallery.created.hour == 10 and "number" not in Gallery.model_fields

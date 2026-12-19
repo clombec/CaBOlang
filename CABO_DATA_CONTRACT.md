@@ -51,6 +51,13 @@ trouve les noms dans `patient` et `person`) ; `patient` perd `color` et `archive
 (inutilisés), `url_file` et `url_clinical` deviennent `url` ; le libellé d'une
 `task_list` (nom d'un membre du cabinet) n'est plus `pii`.
 
+2026-12-19, DUL 0.10.0 (étape 6b, 5 : le reste, 3e partie) : `fee_note_form` typé
+(`FeeNoteInstallment`, `Choice`) ; `gallery` perd `number` et `uuid`, `created` devient une
+date-heure ; `photo_series` perd `uuid` et ses `labels` sont des `Choice` ; les actions
+`gallery.rename`, `gallery.add_photo` et `photo.set_label` prennent l'id de la galerie ou
+de la photo (le connecteur retrouve ses numéros internes) ; `gallery.create` rend id, url,
+titre, et `gallery.add_photo` l'id de la photo.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -571,7 +578,7 @@ restent tracés dans la base de CaBO (`FeeReminderAction`).
 |---|---|---|---|---|
 | **`photo_series`** (modèle de galerie) | `label`*, `labels` | text, list<ref<photo_label>> | Photos à prendre, dans l'ordre | photo_series |
 | **`photo_label`** | `label`*, `guide_image` | text, url | Image guide (CABO-20) | PhotosLibelles |
-| **`gallery`** (ensemble daté de photos d'un patient : galerie OA, consultation OralData) | `patient`*, `title`, `date`, `url` | | `date` = le jour auquel il appartient (« la galerie du jour ») | gallery_create |
+| **`gallery`** (ensemble daté de photos d'un patient : galerie OA, consultation OralData) | `patient`*, `title`, `date`, `url`, `created` (datetime), `photo_count` | | `date` = le jour auquel il appartient (« la galerie du jour ») ; l'id est opaque, le connecteur retrouve ses numéros internes | gallery_create |
 | | `series` | ref<photo_series> | | |
 | **`photo`** | `gallery`*, `label`, `taken_at`, `file_name`, `url` | | | gallery_add_photo |
 | **`media_file`** (fichier brut d'un appareil) | `source`* | ref<device> | Appareil ou dossier d'origine | — (`camera_services`, dans CaBO) |
@@ -693,11 +700,11 @@ Règles communes à toutes les actions :
 | `lab_act.create` | patient, type d'acte, prothésiste, dates d'envoi et de retour, rdv, commentaire | OA `create_proth_act` | |
 | `lab_act.update` | acte, patient, date de retour | OA `update_proth_act_receipt` | |
 | `lab_act.complete` | acte, commentaire ajouté ; `RecordChanged` si l'acte a changé | OA `fetch_act` + `confirm_act_done` | |
-| `gallery.create` / `gallery.rename` | patient, titre | OA | OralData ? |
-| `gallery.add_photo` | galerie, image, nom | OA | OralData ? |
+| `gallery.create` / `gallery.rename` | patient, (galerie,) titre ; `create` rend id, url, titre | OA | OralData ? |
+| `gallery.add_photo` | patient, galerie, image, nom ; rend l'id de la photo | OA | OralData ? |
 | `gallery.deposit_photo` | patient, image, nom, date | — | OA (galerie du jour, créée si besoin), OralData (consultation du jour, sinon racine du dossier) ; le résultat dit où la photo est allée |
 | `gallery.apply_series` | galerie, modèle | OA | |
-| `photo.set_label` | photo, libellé | OA | |
+| `photo.set_label` | patient, photo, libellé | OA | |
 | `fee_note.generate` | patient, échéances, destinataire, modèle, remise (dont envoi par mail) | OA `generate_fee_note` | — |
 | `appointment.resolve_patient` | clé, patient | OA `set_rdv_patient` | |
 | `media_file.read` | fichier, miniature ou fichier entier | — (`camera_services`) | connecteur local |

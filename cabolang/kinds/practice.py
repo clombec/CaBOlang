@@ -393,13 +393,44 @@ class Installment(DulRecord):
     tags: Tags = Field(default_factory=list)
 
 
+class FeeNoteInstallment(DulModel):
+    """An installment a fee note can be made of.
+
+    Attributes:
+        id: Its id in the software.
+        label: The act it pays, as shown.
+        number: e.g. "1/2".
+        amount: The amount, as shown.
+        date: Its date, as shown.
+        patient: The patient's id.
+        checked: Whether the form ticks it by default.
+    """
+
+    id: str = ""
+    label: str = ""
+    number: str = ""
+    amount: str = ""
+    date: str = ""
+    patient: str = ""
+    checked: bool = False
+
+
+class Choice(DulModel):
+    """One option of a list (a recipient, a model…).
+
+    Attributes:
+        id: Its id in the software.
+        label: As shown.
+    """
+
+    id: str = ""
+    label: str = ""
+
+
 class FeeNoteForm(DulRecord):
     """What a fee note (note d'honoraires) can be made of, for one patient.
 
-    Its id is the patient's id. Every list holds what the source offers;
-    `installments` items: {id, label, number, amount (text as shown), date,
-    patient, checked}; `recipients`, `models`, `responsables` and
-    `delivery_types` items: {id, label}.
+    Its id is the patient's id.
 
     Attributes:
         patient: The patient's id.
@@ -414,11 +445,11 @@ class FeeNoteForm(DulRecord):
 
     patient: Ref
     patient_recipient: str | None = None
-    installments: list[dict[str, Any]] = Field(default_factory=list)
-    recipients: list[dict[str, Any]] = Field(default_factory=list)
-    models: list[dict[str, Any]] = Field(default_factory=list)
-    responsables: list[dict[str, Any]] = Field(default_factory=list)
-    delivery_types: list[dict[str, Any]] = Field(default_factory=list)
+    installments: list[FeeNoteInstallment] = Field(default_factory=list)
+    recipients: list[Choice] = Field(default_factory=list)
+    models: list[Choice] = Field(default_factory=list)
+    responsables: list[Choice] = Field(default_factory=list)
+    delivery_types: list[Choice] = Field(default_factory=list)
     defaults: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -440,13 +471,11 @@ class PhotoSeries(DulRecord):
 
     Attributes:
         label: e.g. "Bilan".
-        uuid: The source's other id for it, if any.
-        labels: Its photo labels, in order: [{id, label, uuid}].
+        labels: Its photo labels (PhotoLabel ids and labels), in order.
     """
 
     label: NonEmptyText
-    uuid: str | None = None
-    labels: list[dict[str, Any]] = Field(default_factory=list)
+    labels: list[Choice] = Field(default_factory=list)
 
 
 class Gallery(DulRecord):
@@ -456,21 +485,17 @@ class Gallery(DulRecord):
     Attributes:
         patient: The patient's id.
         date: The day it belongs to; what "the gallery of the day" means.
-        number: The gallery's number in the patient's file.
-        uuid: The source's other id for it.
         title: Its title.
         url: Its page.
-        created: When it was created, as shown (e.g. "15/11/2026 10h47").
+        created: When it was created.
         photo_count: Number of photos.
     """
 
     patient: Ref
     date: dt.date | None = None
-    number: str | None = None
-    uuid: str | None = None
     title: str | None = None
     url: str | None = None
-    created: str | None = None
+    created: dt.datetime | None = None
     photo_count: int | None = None
 
 
@@ -504,8 +529,8 @@ class PatientStageCount(DulRecord):
 
 
 __all__ = [
-    "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "FeeNoteForm", "Gallery", "Installment", "LabAct", "Patient", "PatientNote",
+    "ActType", "Appointment", "AppointmentType", "CalendarDay", "Choice", "DailyIncome",
+    "DayTemplate", "FeeNoteForm", "FeeNoteInstallment", "Gallery", "Installment", "LabAct", "Patient", "PatientNote",
     "PatientStageCount", "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries",
     "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
     "TreatmentStage",

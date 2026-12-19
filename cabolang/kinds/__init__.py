@@ -11,9 +11,11 @@ from .practice import (
     Appointment,
     AppointmentType,
     CalendarDay,
+    Choice,
     DailyIncome,
     DayTemplate,
     FeeNoteForm,
+    FeeNoteInstallment,
     Gallery,
     Installment,
     LabAct,
@@ -35,8 +37,9 @@ from .practice import (
 )
 
 __all__ = [
-    "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "Device", "DeviceKind", "DeviceStatus", "FeeNoteForm", "Gallery", "Installment", "LabAct",
+    "ActType", "Appointment", "AppointmentType", "CalendarDay", "Choice", "DailyIncome",
+    "DayTemplate", "Device", "DeviceKind", "DeviceStatus", "FeeNoteForm", "FeeNoteInstallment",
+    "Gallery", "Installment", "LabAct",
     "MediaFile", "MediaKind", "Patient", "PatientNote", "PatientStageCount", "Person",
     "PersonRole", "Phase", "PhotoLabel", "PhotoSeries", "SlotType", "StaffGroup", "Task",
     "TaskCategory", "TaskList", "TemplateSlot", "TreatmentStage",
