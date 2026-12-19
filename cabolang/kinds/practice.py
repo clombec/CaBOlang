@@ -12,6 +12,7 @@ are shown as they are.
 """
 import datetime as dt
 from decimal import Decimal
+from enum import Enum
 from typing import Any
 
 from pydantic import Field
@@ -21,18 +22,53 @@ from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, Url, p
 # ── People ───────────────────────────────────────────────────────────────────
 
 
+class PersonRole(str, Enum):
+    """What someone does for the practice (a person may have several roles)."""
+
+    PRACTITIONER = "practitioner"
+    ASSISTANT = "assistant"
+    SECRETARY = "secretary"
+    PROSTHETIST = "prosthetist"  # a laboratory too
+    OTHER = "other"
+
+
 class Person(DulRecord):
-    """A member of the practice's staff known by the software.
+    """Someone who works for or with the practice: staff, or a prosthetist.
+
+    Staff names are not patients' data: they are not identity fields.
 
     Attributes:
         display_name: As the software shows it.
+        first_name, last_name: Names, when the software gives them.
         initials: e.g. "AB".
-        roles: e.g. ["practitioner"].
+        roles: What they do (PersonRole).
+        external: Outside the practice (a prosthetist, a laboratory).
+        active: Still working with the practice, if known.
+        color: Their color in the agenda.
     """
 
     display_name: NonEmptyText
+    first_name: str | None = None
+    last_name: str | None = None
     initials: str | None = None
-    roles: list[str] = Field(default_factory=list)
+    roles: list[PersonRole] = Field(default_factory=list)
+    external: bool = False
+    active: bool | None = None
+    color: str | None = None
+
+
+class StaffGroup(DulRecord):
+    """A group tasks can be assigned to, e.g. "Secrétaires".
+
+    Attributes:
+        label: Its name.
+        members: Its persons' ids, when known.
+        roles: The roles it stands for, e.g. [secretary], when known.
+    """
+
+    label: NonEmptyText
+    members: list[str] = Field(default_factory=list)
+    roles: list[PersonRole] = Field(default_factory=list)
 
 
 class TaskList(DulRecord):
@@ -47,26 +83,6 @@ class TaskList(DulRecord):
     label: str = pii()
     owner: Ref | None = None
     open_count: int | None = None
-
-
-class Partner(DulRecord):
-    """Someone outside the practice: a prosthetist, a laboratory…
-
-    Attributes:
-        display_name: As the software shows it.
-        initials: e.g. "AB".
-        first_name, last_name: Names, when the software gives them.
-        partner_kind: "prosthetist", "lab", "dentist"…
-    """
-
-    display_name: NonEmptyText
-    initials: str | None = None
-    first_name: str | None = None
-    last_name: str | None = None
-    partner_kind: str | None = None
-
-
-# ── Patients ─────────────────────────────────────────────────────────────────
 
 
 class Patient(DulRecord):
@@ -324,7 +340,7 @@ class Task(DulRecord):
         title: Its title (a lab act: the act's name).
         text: Its text.
         category: Its category's label.
-        assigned_to: Who it is for (a person's, group's or partner's id).
+        assigned_to: Who it is for: a person's or a staff group's id.
         assigned_to_name: Their name as shown (e.g. the prosthetist).
         due_date: When it is due.
         done: Whether it is done.
@@ -521,7 +537,8 @@ class NativeStat(DulRecord):
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Partner", "Patient", "PatientNote",
-    "Person", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay", "SlotType",
-    "Task", "TaskCategory", "TaskList", "TemplateSlot", "UnresolvedAppointment",
+    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Patient",
+    "PatientNote", "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries",
+    "PlanningColumn", "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory",
+    "TaskList", "TemplateSlot", "UnresolvedAppointment",
 ]

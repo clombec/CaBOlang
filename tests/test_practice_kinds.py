@@ -102,3 +102,20 @@ def test_gallery_has_its_day():
 
 def test_deposit_photo_action_is_known():
     assert "gallery.deposit_photo" in ACTIONS
+
+
+def test_persons_and_staff_groups_from_dul_0_4():
+    from cabolang import identity_fields
+    from cabolang.kinds import Person, PersonRole, StaffGroup
+
+    lab = Person(id="12", display_name="Labo Test", initials="LT",
+                 roles=["prosthetist"], external=True)
+    assert lab.roles == [PersonRole.PROSTHETIST] and lab.external
+    doctor = Person(id="7", display_name="Dr Test", roles=["practitioner"])
+    assert doctor.external is False
+    with pytest.raises(ValidationError):
+        Person(id="8", display_name="X", roles=["lab"])  # a laboratory is a prosthetist
+    group = StaffGroup(id="secretaires", label="Secrétaires", roles=["secretary"])
+    assert group.members == []
+    assert identity_fields(Person) == set()  # staff names are not patients' data
+    assert "partner" not in KINDS and {"person", "staff_group"} <= set(KINDS)

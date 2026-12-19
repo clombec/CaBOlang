@@ -22,8 +22,8 @@ KINDS: dict[str, type[DulRecord]] = {
     "media_file": kinds.MediaFile,
     # Practice software
     "person": kinds.Person,
+    "staff_group": kinds.StaffGroup,
     "task_list": kinds.TaskList,
-    "partner": kinds.Partner,
     "patient": kinds.Patient,
     "slot_type": kinds.SlotType,
     "appointment_type": kinds.AppointmentType,

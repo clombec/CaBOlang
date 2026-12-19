@@ -15,6 +15,13 @@ qui est le patient (nom, prénom, téléphone, email, adresse, date de naissance
 codé. **Seul `patient` porte l'identité** ; les autres types ne désignent un patient que par son
 id (vérifié par `cabolang.testing.check_identity`). Le texte libre reste `pii` sans `identity`.
 
+2026-12-19, DUL 0.4.0 (revue des types, étape 6b du plan, 1 : les personnes) : `partner`
+disparaît ; `person` couvre le personnel et les prothésistes (rôles `practitioner`,
+`assistant`, `secretary`, `prosthetist`, `other` ; `external` pour un prothésiste ou un
+laboratoire) ; `staff_group` pour les groupes d'assignation. Les ids sont neutres : CaBO ne
+construit jamais un chemin du logiciel (OA : `7` pour `/users/7`, `secretaires` pour
+`/config/groups/secretaires`).
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -118,32 +125,35 @@ ne sont pas répétés dans les tableaux.
 | `school_zone` | enum{A,B,C} | Zone des vacances scolaires | — (zone B en dur dans CaBO) |
 | `country_holidays` | text | Calendrier des jours fériés (`FR`) | — (en dur) |
 
-### 1.2 `person`, le personnel
+### 1.2 `person`, le personnel et les prothésistes
 
 | Champ | Type | Description | OA aujourd'hui |
 |---|---|---|---|
-| `display_name` | text* | Nom affiché | `get_task_owners` (title) |
-| `first_name`, `last_name` | text | | ? |
-| `initials` | text | Initiales (« AB »), colonne praticien du planning du jour | planning_day `practitioner` |
-| `roles` | list<enum{practitioner, assistant, secretary, manager, lab_technician, other}>* | Une personne peut avoir plusieurs rôles | — (à choisir dans CaBO) |
+| `display_name` | text* | Nom affiché | membres du cabinet / prothésistes |
+| `first_name`, `last_name` | text | | prothésistes |
+| `initials` | text | Initiales (« AB ») | prothésistes |
+| `roles` | list<enum{practitioner, assistant, secretary, prosthetist, other}> | Une personne peut avoir plusieurs rôles ; un laboratoire est un `prosthetist` | prothésistes : `prosthetist` |
+| `external` | bool | Hors du cabinet (prothésiste, laboratoire) | prothésistes |
 | `active` | bool | | — |
 | `color` | color | Couleur dans l'agenda | ? |
-| `rpps` | text | N° RPPS / ADELI du praticien | — |
-| `email`, `mobile` | text | | — |
-| `task_list_ref` | ref<task_list> | Sa liste de tâches | `get_task_owners` (uuid) |
 
-L'`id` OA est le chemin `/users/7` : c'est le `praticien_id` du calendrier et le `path` de
-`get_task_owners`.
+Ce ne sont pas des données patient : aucun champ n'est marqué `identity`.
 
-Le personnel CaBO (`StaffMember` : présences, connexion, PIN) reste propre à CaBO. Il sera
-relié à `person` par CaBO.
+L'`id` OA d'un membre est le numéro de `/users/7` (`7`) : le `praticien_id` du calendrier.
+Celui d'un prothésiste est son ID OA. Le connecteur traduit ; CaBO ne construit jamais un
+chemin OA.
+
+Le personnel CaBO (`StaffMember` : présences, connexion, PIN) reste propre à CaBO.
 
 ### 1.3 `staff_group`, les groupes d'assignation (ex. « secrétaires »)
 
 | Champ | Type | Description | OA aujourd'hui |
 |---|---|---|---|
-| `label` | text* | | `/config/groups/secretaires` |
+| `label` | text* | | groupes des membres du cabinet |
 | `members` | list<ref<person>> | | ? |
+| `roles` | list<enum person.roles> | Rôles que le groupe représente | ? |
+
+L'`id` OA est le nom du groupe : `secretaires` pour `/config/groups/secretaires`.
 
 ### 1.4 `chair`, les fauteuils et salles de soins
 
@@ -154,18 +164,6 @@ relié à `person` par CaBO.
 | `kind` | enum{chair, room, other} | | — |
 | `room` | text | Salle qui contient le fauteuil | — |
 | `order` | int | Ordre d'affichage | ? |
-| `active` | bool | | ? |
-
-### 1.5 `partner`, les intervenants extérieurs
-
-Prothésistes, laboratoires, dentistes correspondants…
-
-| Champ | Type | Description | OA aujourd'hui |
-|---|---|---|---|
-| `display_name` | text* | | prothstetists_ids |
-| `initials` | text | Utilisé par les Groupes d'actes (« [AB] ») | prothstetists_ids |
-| `kind` | enum{lab, prosthetist, dentist, physician, other}* | | prosthetist seulement |
-| `phone`, `email`, `address` | text | | — |
 | `active` | bool | | ? |
 
 ---
@@ -189,7 +187,7 @@ Prothésistes, laboratoires, dentistes correspondants…
 | `stats_group` | ref<patient_group> | Groupe de stats (traitement, contention…) | user_params `user_statistics_group` |
 | `coverage_type` | text | Couverture sociale (CMU, CSS…) | user_params `type_cs` |
 | `insurer` | text | Mutuelle | — |
-| `referrer` | ref<partner> | Dentiste correspondant | — |
+| `referrer` | text | Dentiste correspondant | — |
 | `first_visit` | date | Première consultation | calculé depuis les rdv |
 | `url_file` | url | Fiche patient (administratif) | ? |
 | `url_clinical` | url | Fiche clinique | `user_url` |
@@ -436,7 +434,7 @@ Une `field_def` contient : `key`, `label`, `type`, `required`, `pii`.
 | `title` | text | | ? (`add_task` title) |
 | `text` | text (pii) | | `note` |
 | `category` | ref<task_category> | | `category` |
-| `assigned_to` | ref<person> \| ref<staff_group> \| ref<partner> | Prothésiste pour un acte | `assigned_to` |
+| `assigned_to` | ref<person> \| ref<staff_group> | Prothésiste pour un acte | `assigned_to` (traduit) |
 | `due_date` | date | | `action_date` |
 | `done`, `done_at` | bool, datetime | | `done` / `action_is_done` |
 | `priority` | enum{low, normal, high} | | `priority` |
@@ -464,7 +462,7 @@ Une `field_def` contient : `key`, `label`, `type`, `required`, `pii`.
 |---|---|---|
 | `task_category` | `label`*, `color`, `tags` | task_categories |
 | `task_list` | `label`*, `owner` ref<person>, `open_count` int | users_with_tasks |
-| `act_type` | `label`*, `kind` ref<task_kind>, `default_partner` ref<partner>, `tags`, `active` | proth_act_ids |
+| `act_type` | `label`*, `kind` ref<task_kind>, `default_prosthetist` ref<person>, `tags`, `active` | proth_act_ids |
 
 ### 5.5 `patient_note`, les notes du dossier
 
