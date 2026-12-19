@@ -33,7 +33,6 @@ from .practice import (
     TaskCategory,
     TaskList,
     TemplateSlot,
-    UnresolvedAppointment,
 )
 
 __all__ = [
@@ -42,5 +41,4 @@ __all__ = [
     "Installment", "MediaFile", "MediaKind", "NativeStat", "Patient", "PatientNote", "Person",
     "PersonRole", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn", "PlanningDay",
     "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
-    "UnresolvedAppointment",
 ]

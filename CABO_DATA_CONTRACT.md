@@ -22,6 +22,14 @@ laboratoire) ; `staff_group` pour les groupes d'assignation. Les ids sont neutre
 construit jamais un chemin du logiciel (OA : `7` pour `/users/7`, `secretaires` pour
 `/config/groups/secretaires`).
 
+2026-12-19, DUL 0.5.0 (étape 6b, 2 : les rendez-vous) : `appointment` a la même forme pour
+tous les logiciels ; `slot_label` et `type_label` disparaissent (CaBO lit les libellés dans
+`appointment_type` / `slot_type`) ; `patient_candidates` remplace `unresolved_appointment`,
+qui disparaît. Filtres standard d'`appointment` (§ 4.1). `appointment_type` gagne `order` et
+`duration` et perd ses `tags`, comme `slot_type` : le sens d'un type (empreinte, bilan…) se
+règle dans CaBO, par id (« Catégories de rendez-vous »). Un rendez-vous annulé est gardé avec
+`cancelled`.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -252,9 +260,13 @@ L'`id` OA est le nom du groupe : `secretaires` pour `/config/groups/secretaires`
 |---|---|---|---|
 | `label` | text* | « 1ere CS », « Contrôle » | appointment_types `label` |
 | `color` | color | | appointment_types `color` |
-| `default_duration` | minutes | | ? |
-| `tags` | tags | ex. `impression`, `debonding` (voir § 3.4) | — (« empreinte »/« dépose » en dur) |
-| `active` | bool | | ? |
+| `order` | entier | Rang dans les listes du logiciel | ordre de la liste |
+| `duration` | minutes | Durée par défaut | — |
+
+L'id d'un type est celui que donnent les rendez-vous (OA : son libellé ; Logos : `<Type id>`).
+Le type ne dit pas ce qu'il veut dire pour CaBO : chaque cabinet range ses types dans les
+**catégories de rendez-vous** de CaBO (Première consultation, Bilan, Empreinte, Pose, Dépose,
+Contrôle, Urgence, Collage direct), par id.
 
 ### 3.2 `slot_type`, les plages (« métatypes » d'OA)
 
@@ -267,7 +279,6 @@ Les plages portent le découpage du temps. Ce découpage devient une liste de ph
 | `color` | color | | metatypes / slot_types `color` |
 | `duration` | minutes | | metatypes `duree` |
 | `phases` | list<phase> | Découpage du temps, voir ci-dessous | `as1`, `dr`, `as2` |
-| `tags` | tags | ex. `impression` pour E10/E30, `debonding` pour D80, `break` pour PAUSE | — (en dur) |
 
 Une **`phase`** décrit une portion du temps de la plage :
 
@@ -319,7 +330,6 @@ propre à CaBO. Il est comparé à `calendar_day` pour les Divergences.
 
 | Porté par | Étiquettes |
 |---|---|
-| `appointment_type`, `slot_type` | `first_consultation`, `consultation`, `bilan`, `impression`, `bonding`, `debonding`, `control`, `emergency`, `retention`, `surgery`, `break`, `personal`, `admin` |
 | `patient_group`, `treatment.phase` | `consultation`, `bilan`, `waiting`, `treatment`, `retention`, `monitoring`, `finished` |
 | `installment`, `act_type` | `semester`, `retention`, `monitoring`, `consultation`, `lab`, `other` |
 | `task_kind` | `task`, `lab_act` (voir § 5) |
@@ -343,6 +353,7 @@ Ce format sert au planning du jour, au calendrier, à l'historique et aux statis
 | `duration` | minutes* | | `duration` |
 | `patient` | ref<patient> | Vide pour une pause ou un bloc | `patient_id` |
 | `patient_display_name` | text (pii) | Utile quand `patient` est incertain | planning_day `patient`, rdvs_all |
+| `patient_candidates` | list<ref<patient>> | Les patients possibles quand le logiciel ne sait pas (homonymes) ; `patient` est alors vide | `get_user_rdv_records_checked` « unresolved » |
 | `practitioner` | ref<person> | | `praticien_id` |
 | `assistant` | ref<person> | Nouveau champ, vide chez OA | — |
 | `chair` | ref<chair> | | `fauteuil` / planning_day `chair` |
@@ -364,6 +375,18 @@ Chez OA, le connecteur fusionne trois sources :
 - `rdvs_all`, qui donne l'historique sans id patient.
 
 C'est le connecteur qui fait cette fusion, et plus CaBO.
+
+**Filtres standard** d'`appointment` (un connecteur déclare ceux qu'il applique) :
+
+| Filtre | Sens |
+|---|---|
+| `from`, `to` | Période, dates comprises |
+| `patient` | Id d'un patient |
+| `practitioner` | Id d'une `person` |
+| `appointment_type` | Id d'un type |
+| `include_cancelled` | Garder les rendez-vous annulés (exclus par défaut) |
+
+Un connecteur peut avoir des filtres à lui en plus (OA : `scope`, `days`, `checked`).
 
 ### 4.2 `display_cell`, les colonnes d'affichage d'un rendez-vous
 
@@ -392,10 +415,14 @@ Les autres colonnes sont affichées sans être interprétées.
 Le manifeste donne aussi `display_config_url`, la page du logiciel où l'on choisit ces
 colonnes.
 
-### 4.3 `unresolved_appointment`, les rdv au patient incertain
+### 4.3 Rendez-vous au patient incertain
 
-| Champ | Type | Description | OA aujourd'hui |
-|---|---|---|---|
+Plus de type à part (DUL 0.5.0) : c'est un `appointment` sans `patient`, avec
+`patient_candidates` (et la raison, `homonyms` ou `unknown`, dans `extra.reason` chez OA).
+Ces rdv alimentent les Problèmes de CaBO. Le choix d'un Admin repart vers le connecteur par
+l'action `appointment.resolve_patient`.
+
+---|---|---|---|
 | `key` | text* | | `get_user_rdv_records_checked` |
 | `datetime` | datetime* | | idem |
 | `slot_type`, `appointment_type` | ref | | idem |

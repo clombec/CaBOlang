@@ -147,28 +147,30 @@ class SlotType(DulRecord):
         color: Its color.
         duration: Its length in minutes.
         phases: Its time split by role.
-        tags: Normalised tags (e.g. "impression").
     """
 
     label: NonEmptyText
     color: str | None = None
     duration: Minutes | None = None
     phases: list[Phase] = Field(default_factory=list)
-    tags: Tags = Field(default_factory=list)
 
 
 class AppointmentType(DulRecord):
-    """An appointment type and its color.
+    """An appointment type: what an appointment is for. Its id is the one
+    appointments give. What it means to CaBO (impression, bilan…) is set in
+    CaBO, by id, never in the connector.
 
     Attributes:
         label: e.g. "1ere CS".
         color: Its color.
-        tags: Normalised tags.
+        order: Its rank in the software's lists.
+        duration: Its default length in minutes.
     """
 
     label: NonEmptyText
     color: str | None = None
-    tags: Tags = Field(default_factory=list)
+    order: int | None = None
+    duration: Minutes | None = None
 
 
 class TemplateSlot(DulModel):
@@ -222,14 +224,15 @@ class Appointment(DulRecord):
         date: Its day.
         start: Start time, if known.
         duration: Minutes.
-        patient: The patient's id (empty for a break or a block).
+        patient: The patient's id (empty for a break, a block or an uncertain
+            patient).
         patient_display_name: The patient's name as shown, when no id is known.
-        practitioner: The practitioner's id.
-        chair: The chair's label.
-        slot_type: The slot type's id.
-        slot_label: The slot type's label (e.g. "P55").
+        patient_candidates: The patients it may be, when the software could
+            not tell (homonyms).
+        practitioner: The practitioner's id (a person).
+        chair: The chair's name.
+        slot_type: The slot type's id, for software that has slots.
         appointment_type: The appointment type's id.
-        type_label: The appointment type's label (e.g. "Bilan").
         practitioner_minutes: The practitioner's time, in minutes, if known.
         cancelled: Whether it was cancelled.
         url: Link to the appointment (or its path) in the software.
@@ -240,33 +243,14 @@ class Appointment(DulRecord):
     duration: Minutes | None = None
     patient: str | None = None
     patient_display_name: str | None = pii(identity=True)
+    patient_candidates: list[str] = Field(default_factory=list)
     practitioner: str | None = None
     chair: str | None = None
     slot_type: str | None = None
-    slot_label: str | None = None
     appointment_type: str | None = None
-    type_label: str | None = None
     practitioner_minutes: int | None = None
     cancelled: bool | None = None
     url: str | None = None
-
-
-class UnresolvedAppointment(DulRecord):
-    """An appointment whose patient the source could not tell (homonyms, unknown name).
-
-    Attributes:
-        datetime: When it is.
-        slot_label: Its slot type's label.
-        type_label: Its appointment type's label.
-        candidates: The patients it may be.
-        reason: "homonyms" or "unknown".
-    """
-
-    datetime: str
-    slot_label: str | None = None
-    type_label: str | None = None
-    candidates: list[str] = Field(default_factory=list)
-    reason: NonEmptyText
 
 
 class DisplaySetting(DulRecord):

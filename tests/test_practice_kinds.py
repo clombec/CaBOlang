@@ -14,6 +14,7 @@ from cabolang import KINDS, parse_records, pii_fields
 from cabolang.registry import ACTIONS
 from cabolang.kinds import (
     Appointment,
+    AppointmentType,
     DayTemplate,
     Gallery,
     Installment,
@@ -40,8 +41,22 @@ def test_patient_names_are_personal_data():
 def test_appointment_minimal_and_full():
     assert Appointment(id="1", date="2026-12-01").start is None
     rdv = Appointment(id="2", date="2026-12-01", start="09:15", duration=20, patient="3135",
-                      slot_label="P55", type_label="Bilan", practitioner_minutes=10)
+                      slot_type="P55", appointment_type="28", practitioner_minutes=10)
     assert rdv.start == time(9, 15) and rdv.date == date(2026, 12, 1)
+    assert rdv.patient_candidates == []
+
+
+def test_appointment_with_uncertain_patient():
+    rdv = Appointment(id="3", date="2026-12-01", patient_candidates=["12", "34"])
+    assert rdv.patient is None and rdv.patient_candidates == ["12", "34"]
+    assert "patient_candidates" not in pii_fields(Appointment)
+
+
+def test_appointment_type_order_and_duration():
+    kind = AppointmentType(id="28", label="Bilan", order=3, duration=45)
+    assert (kind.order, kind.duration) == (3, 45)
+    with pytest.raises(ValidationError):
+        AppointmentType(id="1", label="X", duration=-5)
 
 
 def test_slot_type_phases():

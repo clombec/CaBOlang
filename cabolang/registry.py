@@ -31,7 +31,6 @@ KINDS: dict[str, type[DulRecord]] = {
     "day_template": kinds.DayTemplate,
     "calendar_day": kinds.CalendarDay,
     "appointment": kinds.Appointment,
-    "unresolved_appointment": kinds.UnresolvedAppointment,
     "planning_day": kinds.PlanningDay,
     "task_category": kinds.TaskCategory,
     "task": kinds.Task,
