@@ -524,5 +524,5 @@ __all__ = [
     "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "NativeStat", "Patient",
     "PatientNote", "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries",
     "PlanningColumn", "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory",
-    "TaskList", "TemplateSlot", "UnresolvedAppointment",
+    "TaskList", "TemplateSlot",
 ]
