@@ -106,7 +106,7 @@ def test_parse_records_of_a_practice_kind():
 def test_patient_contact_and_ids_from_dul_0_3():
     patient = Patient(id="186137", last_name="Test", email="test@example.org",
                       birth_date="2012-03-04", external_ids={"oraldata": "od-1"},
-                      url_file="https://example.org/patients/186137")
+                      url="https://example.org/patients/186137")
     assert patient.birth_date == date(2012, 3, 4)
     assert patient.external_ids == {"oraldata": "od-1"}
     assert {"email", "birth_date"} <= pii_fields(Patient)
@@ -147,3 +147,9 @@ def test_patient_stage_count():
         with pytest.raises(ValidationError):
             PatientStageCount(**{"id": "x", "month": "2026-06-01", "stage": "treatment",
                                  "count": 1, **bad})
+
+
+def test_a_task_names_nobody():
+    task = Task(id="1", kind="task", patient="3135", assigned_to="7")
+    assert "patient_name" not in Task.model_fields and "assigned_to_name" not in Task.model_fields
+    assert task.patient == "3135"

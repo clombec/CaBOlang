@@ -7,7 +7,7 @@ LogosParse, CaBOme…). Elle est codée dans le paquet **CaBOlang**.
 communes, manifeste, actions, `device` et `media_file` ; le reste viendra type par type.
 
 2026-12-18, DUL 0.3 (plan multi-connecteurs, CaBO `docs/PLAN_CONNECTEURS.md`) :
-clés de rapprochement dans le manifeste (§ 13), `patient.external_ids` et `url_file`
+clés de rapprochement dans le manifeste (§ 13), `patient.external_ids` et `url`
 codés, `media_file.patient` et `url`, `gallery.date`, action `gallery.deposit_photo`.
 
 2026-12-18, DUL 0.3.1 (décision 10 du plan) : marqueur `identity` sur les champs qui disent
@@ -44,6 +44,12 @@ patient par son id seulement ; `task.fields` disparaît ; actions `lab_act.creat
 `display_setting` disparaissent ; le planning du jour est construit par CaBO à partir de
 `appointment` (rendez-vous d'un jour : `from` = `to`), et les couleurs viennent de
 `slot_type` et `appointment_type`.
+
+2026-12-19, DUL 0.9.0 (étape 6b, 5 : le reste, 2e partie) : `task` ne nomme plus personne
+(`patient_name`, `patient_url`, `assigned_to_name` et `appointment_at` retirés : CaBO
+trouve les noms dans `patient` et `person`) ; `patient` perd `color` et `archive_delay`
+(inutilisés), `url_file` et `url_clinical` deviennent `url` ; le libellé d'une
+`task_list` (nom d'un membre du cabinet) n'est plus `pii`.
 
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
@@ -110,8 +116,8 @@ OrthoAdvance ne la fournit pas (ou pas encore), ou `?` si c'est à vérifier.
     libre…). CaBO sait ainsi quoi exclure des statistiques anonymes, des logs et des envois
     à Claude. Les champs qui disent **qui** est le patient portent en plus
     `identity` : ils n'existent que dans `patient`, que CaBO range dans un seul coffre chiffré
-    ; tout le reste ne connaît que des ids. (OrthoAdvance a encore `patient_display_name` et
-    `patient_name` hors de `patient` : à retirer plus tard.)
+    ; tout le reste ne connaît que des ids. (Reste `appointment.patient_display_name`, pour un
+    rendez-vous sans id de patient.)
 
 ### Types de base des champs
 
@@ -204,16 +210,13 @@ L'`id` OA est le nom du groupe : `secretaires` pour `/config/groups/secretaires`
 | `mobile`, `email` | text (pii) | Coordonnées propres du patient | `get_patient_mobile` |
 | `external_ids` | dict | Ids du patient dans d'autres logiciels, par connecteur (`{"logos": "186137"}`) ; sert à le rapprocher entre connecteurs | — |
 | `address` | text (pii) | | ? |
-| `status` | enum{active, archived} | | `archive_delay` (indirect) |
-| `archive_delay` | int | Mois avant archivage | user_params |
-| `color` | color | Couleur du patient | user_params `user_color` |
+| `status` | enum{active, archived} | | ? |
 | `stats_group` | ref<patient_group> | Groupe de stats (traitement, contention…) | user_params `user_statistics_group` |
 | `coverage_type` | text | Couverture sociale (CMU, CSS…) | user_params `type_cs` |
 | `insurer` | text | Mutuelle | — |
 | `referrer` | text | Dentiste correspondant | — |
 | `first_visit` | date | Première consultation | calculé depuis les rdv |
-| `url_file` | url | Fiche patient (administratif) | ? |
-| `url_clinical` | url | Fiche clinique | `user_url` |
+| `url` | url | Dossier du patient dans le logiciel | ? |
 | `url_photos`, `url_payments` | url | Autres pages utiles | — |
 | `created_at` | datetime | | ? |
 

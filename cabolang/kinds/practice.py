@@ -17,7 +17,7 @@ from typing import Any
 
 from pydantic import Field
 
-from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, Url, pii
+from ..base import DulModel, DulRecord, Minutes, NonEmptyText, Ref, Tags, pii
 
 # ── People ───────────────────────────────────────────────────────────────────
 
@@ -75,12 +75,12 @@ class TaskList(DulRecord):
     """A person's (or a group's) task list.
 
     Attributes:
-        label: The list's name, e.g. the person's name.
+        label: The list's name, e.g. the person's name (staff, not a patient).
         owner: The person it belongs to, if known.
         open_count: Number of open tasks.
     """
 
-    label: str = pii()
+    label: str
     owner: Ref | None = None
     open_count: int | None = None
 
@@ -98,12 +98,9 @@ class Patient(DulRecord):
             patient between two connectors.
         external_ids: The patient's ids in other software, by connector id,
             e.g. {"logos": "186137"}; what matches it between connectors.
-        color: The patient's color.
-        archive_delay: Months before archiving.
         stats_group: The statistics group's label (e.g. "traitement").
-        coverage_type: Social coverage type (e.g. "CMU").
-        url_file: Link to the patient's (administrative) file.
-        url_clinical: Link to the patient's clinical file.
+        coverage_type: Social coverage type, as the software names it (e.g. "CMU").
+        url: Link to the patient's file in the software.
     """
 
     display_name: str | None = pii(identity=True)
@@ -114,12 +111,9 @@ class Patient(DulRecord):
     birth_date: dt.date | None = pii(identity=True)
     address: str | None = pii(identity=True)
     external_ids: dict[str, str] | None = None
-    color: str | None = None
-    archive_delay: int | None = None
     stats_group: str | None = None
     coverage_type: str | None = None
-    url_file: Url | None = None
-    url_clinical: str | None = None
+    url: str | None = None
 
 
 # ── Appointment book ─────────────────────────────────────────────────────────
@@ -267,42 +261,35 @@ class TaskCategory(DulRecord):
 
 
 class Task(DulRecord):
-    """A task of someone (a prosthetist act is a LabAct, not a task).
+    """A task of someone (a prosthetist act is a LabAct, not a task). The patient
+    and the person are ids only: their names are in patient and person.
 
     Attributes:
         kind: The task's kind, as the connector names it ("task").
         patient: The patient's id, if about a patient.
-        patient_name: The patient's name as shown.
-        patient_url: Link to the patient's file.
         title: Its title (a lab act: the act's name).
         text: Its text.
         category: Its category's label.
         assigned_to: Who it is for: a person's or a staff group's id.
-        assigned_to_name: Their name as shown (e.g. the prosthetist).
         due_date: When it is due.
         done: Whether it is done.
         is_major: Marked important.
         color: Its color.
         appointment: The linked appointment's id.
-        appointment_at: When the linked appointment is.
         url: Link to the task in the software.
     """
 
     kind: NonEmptyText
     patient: str | None = None
-    patient_name: str | None = pii(identity=True)
-    patient_url: str | None = None
     title: str | None = None
     text: str | None = pii()
     category: str | None = None
     assigned_to: str | None = None
-    assigned_to_name: str | None = None
     due_date: dt.date | None = None
     done: bool | None = None
     is_major: bool | None = None
     color: str | None = None
     appointment: str | None = None
-    appointment_at: str | None = None
     url: str | None = None
 
 
