@@ -314,10 +314,10 @@ class TaskCategory(DulRecord):
 
 
 class Task(DulRecord):
-    """A task of someone: a plain task, or a laboratory act ("lab_act")…
+    """A task of someone (a prosthetist act is a LabAct, not a task).
 
     Attributes:
-        kind: The task's kind, as the connector names it ("task", "lab_act").
+        kind: The task's kind, as the connector names it ("task").
         patient: The patient's id, if about a patient.
         patient_name: The patient's name as shown.
         patient_url: Link to the patient's file.
@@ -333,8 +333,6 @@ class Task(DulRecord):
         appointment: The linked appointment's id.
         appointment_at: When the linked appointment is.
         url: Link to the task in the software.
-        fields: The values of its kind's own fields (a lab act: send_date,
-            receive_date, impression_date, lab_duration, comment).
     """
 
     kind: NonEmptyText
@@ -353,21 +351,55 @@ class Task(DulRecord):
     appointment: str | None = None
     appointment_at: str | None = None
     url: str | None = None
-    fields: dict[str, Any] = Field(default_factory=dict)
 
 
 class ActType(DulRecord):
-    """A kind of act that can be created (e.g. a prosthetist act).
+    """A kind of prosthetist act that can be created (LabAct.act_type).
 
     Attributes:
         label: e.g. "Coll ind numérique".
-        task_kind: The kind of task it creates (e.g. "lab_act").
+        default_prosthetist: The person usually doing it, if the software says.
         active: Whether it can still be used (None when the software does not say).
     """
 
     label: NonEmptyText
-    task_kind: str | None = None
+    default_prosthetist: Ref | None = None
     active: bool | None = None
+
+
+class LabAct(DulRecord):
+    """A prosthetist (laboratory) act for a patient. Only the patient's id: the
+    name is in the patient type.
+
+    Attributes:
+        patient: The patient's id.
+        act_type: The act type's id.
+        label: The act's name as shown (e.g. "Coll ind numérique").
+        prosthetist: The prosthetist's id (a person).
+        appointment: The linked appointment's id (the pose).
+        appointment_at: When the linked appointment is.
+        impression_at: When the impression was taken.
+        send_date: When it goes to the laboratory.
+        receive_date: When it comes back.
+        lab_duration: The laboratory's time, in days.
+        comment: Free text.
+        done: Whether it is done (closed).
+        url: Link to the act in the software.
+    """
+
+    patient: str | None = None
+    act_type: str | None = None
+    label: str | None = None
+    prosthetist: str | None = None
+    appointment: str | None = None
+    appointment_at: dt.datetime | None = None
+    impression_at: dt.datetime | None = None
+    send_date: dt.date | None = None
+    receive_date: dt.date | None = None
+    lab_duration: int | None = Field(default=None, ge=0)
+    comment: str | None = pii()
+    done: bool | None = None
+    url: str | None = None
 
 
 class PatientNote(DulRecord):
@@ -533,7 +565,7 @@ class PatientStageCount(DulRecord):
 
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
-    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "Patient",
+    "DisplaySetting", "FeeNoteForm", "Gallery", "Installment", "LabAct", "Patient",
     "PatientNote", "PatientStageCount", "Person", "PersonRole", "Phase", "PhotoLabel",
     "PhotoSeries",
     "PlanningColumn", "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory",

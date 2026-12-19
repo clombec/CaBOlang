@@ -35,6 +35,7 @@ KINDS: dict[str, type[DulRecord]] = {
     "task_category": kinds.TaskCategory,
     "task": kinds.Task,
     "act_type": kinds.ActType,
+    "lab_act": kinds.LabAct,
     "patient_note": kinds.PatientNote,
     "daily_income": kinds.DailyIncome,
     "installment": kinds.Installment,
@@ -56,11 +57,15 @@ ACTIONS: dict[str, str] = {
     "patient.refresh": "Read the patient list again from the source",
     "patient_note.add": "Add a note to a patient's file",
     "message.send_sms": "Send an SMS to a patient",
-    "task.create": "Create a task (or a lab act) of a given kind",
-    "task.complete": "Mark a task done (a lab act: with its completion form)",
-    "task.completion_form": "Read what completing a task asks for (a lab act's form)",
+    "task.create": "Create a task",
+    "task.complete": "Mark a task done",
     "task.reschedule": "Move a task to another day",
-    "task.update_field": "Change one field of a task (e.g. a lab act's receive date)",
+    "lab_act.create": "Create a prosthetist act (patient, act type, prosthetist, dates)",
+    "lab_act.update": "Change a prosthetist act's receive date",
+    "lab_act.complete": (
+        "Close a prosthetist act, adding a comment; RecordChanged if it was edited "
+        "in the software meanwhile"
+    ),
     "appointment.resolve_patient": "Tell the source which patient an appointment is for",
     "fee_note.generate": "Generate a fee note for some installments",
     "gallery.create": "Create a photo gallery in a patient's file",

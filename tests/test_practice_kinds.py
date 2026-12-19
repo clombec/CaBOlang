@@ -18,6 +18,7 @@ from cabolang.kinds import (
     DayTemplate,
     Gallery,
     Installment,
+    LabAct,
     Patient,
     PatientStageCount,
     PlanningDay,
@@ -81,12 +82,20 @@ def test_installment_amount_is_decimal():
     assert Installment(id="1", amount_remaining="120.50").amount_remaining == Decimal("120.50")
 
 
-def test_task_kinds_and_fields():
-    act = Task(id="/medical/prothesiste/ab", kind="lab_act", title="Coll ind numérique",
-               fields={"send_date": "2026-12-01"})
-    assert act.fields["send_date"] == "2026-12-01"
+def test_task_kind_is_required():
+    assert Task(id="1", kind="task", title="Rappeler").title == "Rappeler"
     with pytest.raises(ValidationError):
         Task(id="1")  # its kind is required
+
+
+def test_lab_act():
+    act = LabAct(id="/medical/prothesiste/ab", patient="3135", act_type="12",
+                 label="Coll ind numérique", prosthetist="prosthetist-4",
+                 send_date="2026-12-01", impression_at="2026-11-20T14:30:00", lab_duration=7)
+    assert act.send_date == date(2026, 12, 1) and act.receive_date is None
+    assert "comment" in pii_fields(LabAct) and "patient" not in pii_fields(LabAct)
+    with pytest.raises(ValidationError):
+        LabAct(id="x", lab_duration=-1)
 
 
 def test_planning_day_rows_are_free():

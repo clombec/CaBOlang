@@ -34,6 +34,12 @@ règle dans CaBO, par id (« Catégories de rendez-vous »). Un rendez-vous annu
 d'OA) est remplacé par `patient_stage_count` (mois, étape `treatment` / `retention` /
 `monitoring`, rang dans l'étape, nombre de patients), § 10.1.
 
+2026-12-19, DUL 0.7.0 (étape 6b, 4 : les actes prothésistes) : type `lab_act` (§ 5.3), le
+patient par son id seulement ; `task.fields` disparaît ; actions `lab_act.create`,
+`lab_act.update`, `lab_act.complete` à la place de `task.create` (genre `lab_act`),
+`task.update_field` et `task.completion_form` ; `act_type` perd `task_kind` et gagne
+`default_prosthetist`.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -440,9 +446,8 @@ par l'action `appointment.resolve_patient`.
 
 ## 5. Tâches et actes
 
-Les actes prothésistes deviennent un **genre de tâche** : une tâche avec un patient, un
-intervenant et des champs propres. Les tâches et les actes partagent donc la même liste
-par intervenant, sans que CaBO code « acte prothésiste » en dur.
+Depuis DUL 0.7.0, un acte prothésiste est un type à part, `lab_act` (§ 5.3) : ses champs
+sont connus de CaBO, plus un dictionnaire libre d'une tâche.
 
 ### 5.1 `task_kind`, les genres de tâches (nommés par le connecteur)
 
@@ -474,18 +479,26 @@ Une `field_def` contient : `key`, `label`, `type`, `required`, `pii`.
 | `appointment` | ref<appointment> | Rdv lié (la pose pour un acte) | `rdv_abspath` |
 | `url` | url | | `url` |
 | `created_at`, `author` | datetime, ref<person> | | `ctime` |
-| `fields` | dict | Valeurs des champs propres au genre (5.3) | |
 
-### 5.3 Champs propres du genre `lab_act` (acte prothésiste chez OA)
+### 5.3 `lab_act`, les actes prothésistes
 
-| Clé | Type | OA aujourd'hui |
-|---|---|---|
-| `act_type` | ref<act_type> | `procedure` / `acte_prothesiste` |
-| `send_date` | date | `send_date` |
-| `receive_date` | date | `receive_date` / `receipt_date` |
-| `impression_date` | datetime | `impression_date` |
-| `lab_duration` | text | `duration` |
-| `comment` | text | `comments` |
+Le patient n'y est que par son id (le nom est dans `patient`).
+
+| Champ | Type | Description | OA aujourd'hui |
+|---|---|---|---|
+| `patient` | ref<patient> | | tiré de `patient_url` |
+| `act_type` | ref<act_type> | | retrouvé par `procedure` |
+| `label` | text | Nom de l'acte affiché | `procedure` / `acte_prothesiste` |
+| `prosthetist` | ref<person> | | retrouvé par le nom `prosthetist` |
+| `appointment`, `appointment_at` | ref<appointment>, datetime | Rdv lié (la pose) | `appointment_date` |
+| `impression_at` | datetime | | `impression_date` |
+| `send_date`, `receive_date` | date | | `send_date`, `receive_date` / `receipt_date` |
+| `lab_duration` | entier (jours) | | `duration` |
+| `comment` | text (pii) | | `comments` |
+| `done` | bool | | — (la liste d'OA ne donne que les actes ouverts) |
+| `url` | url | | `url` |
+
+Filtres : `id`, `patient`, `prosthetist`, `from` / `to` (date d'envoi), `open`.
 
 ### 5.4 `task_category`, `task_list`, `act_type`
 
@@ -493,7 +506,7 @@ Une `field_def` contient : `key`, `label`, `type`, `required`, `pii`.
 |---|---|---|
 | `task_category` | `label`*, `color`, `tags` | task_categories |
 | `task_list` | `label`*, `owner` ref<person>, `open_count` int | users_with_tasks |
-| `act_type` | `label`*, `kind` ref<task_kind>, `default_prosthetist` ref<person>, `tags`, `active` | proth_act_ids |
+| `act_type` | `label`*, `default_prosthetist` ref<person>, `active` | proth_act_ids |
 
 ### 5.5 `patient_note`, les notes du dossier
 
@@ -659,7 +672,7 @@ l'historique des rendez-vous.
 | Capacité (temps Dr) | `appointment.phases` / `slot_type.phases`, `day_template` + heures des praticiens (config CaBO) |
 | Planning (journées types vs réel) | `day_template`, `calendar_day`, `appointment` |
 | Divergences du calendrier | `calendar_day` vs calendrier CaBO |
-| Débuts de traitement | `appointment` + étiquettes `impression`/`debonding`, `task` de genre `lab_act` |
+| Débuts de traitement | `appointment` + catégories de rendez-vous, `lab_act` |
 | Relances | `installment` (étiquettes), `patient_contact`, actions SMS / note / tâche / note d'honoraires |
 
 Les instantanés hebdomadaires de stocks et d'impayés restent stockés par CaBO. On ne peut
@@ -698,10 +711,12 @@ Règles communes à toutes les actions :
 | `message.send_sms` | patient, contact ou numéro, texte, titre | OA `send_sms` | fournisseur SMS |
 | `message.send_email` | destinataires, objet, texte, pièces jointes | — | SMTP |
 | `patient_note.add` | patient, texte, date, type | OA `add_note` | — |
-| `task.create` | genre, patient, titre, texte, date, catégorie, assigné, champs propres | OA `add_task`, `create_proth_act` | OralData ? |
-| `task.complete` | tâche, réponse, snapshot | OA `mark_task_done`, `mark_list_task_done`, `confirm_act_done` | |
+| `task.create` | genre, patient, titre, texte, date, catégorie, assigné | OA `add_task` | OralData ? |
+| `task.complete` | tâche, réponse | OA `mark_task_done`, `mark_list_task_done` | |
 | `task.reschedule` | tâche, nouvelle date | OA `reschedule_task`, `reschedule_list_task` | |
-| `task.update_field` | tâche, champ, valeur | OA `update_proth_act_receipt` | |
+| `lab_act.create` | patient, type d'acte, prothésiste, dates d'envoi et de retour, rdv, commentaire | OA `create_proth_act` | |
+| `lab_act.update` | acte, patient, date de retour | OA `update_proth_act_receipt` | |
+| `lab_act.complete` | acte, commentaire ajouté ; `RecordChanged` si l'acte a changé | OA `fetch_act` + `confirm_act_done` | |
 | `gallery.create` / `gallery.rename` | patient, titre | OA | OralData ? |
 | `gallery.add_photo` | galerie, image, nom | OA | OralData ? |
 | `gallery.deposit_photo` | patient, image, nom, date | — | OA (galerie du jour, créée si besoin), OralData (consultation du jour, sinon racine du dossier) ; le résultat dit où la photo est allée |

@@ -17,6 +17,7 @@ from .practice import (
     FeeNoteForm,
     Gallery,
     Installment,
+    LabAct,
     Patient,
     PatientNote,
     PatientStageCount,
@@ -39,7 +40,7 @@ from .practice import (
 __all__ = [
     "ActType", "Appointment", "AppointmentType", "CalendarDay", "DailyIncome", "DayTemplate",
     "Device", "DeviceKind", "DeviceStatus", "DisplaySetting", "FeeNoteForm", "Gallery",
-    "Installment", "MediaFile", "MediaKind", "Patient", "PatientNote", "PatientStageCount",
+    "Installment", "LabAct", "MediaFile", "MediaKind", "Patient", "PatientNote", "PatientStageCount",
     "Person", "PersonRole", "Phase", "PhotoLabel", "PhotoSeries", "PlanningColumn",
     "PlanningDay", "SlotType", "StaffGroup", "Task", "TaskCategory", "TaskList", "TemplateSlot",
     "TreatmentStage",
