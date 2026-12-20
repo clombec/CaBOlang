@@ -154,6 +154,22 @@ class Connector(ABC):
         """
         return []
 
+    def forget(self) -> list[str]:
+        """Erase everything the connector keeps on this machine: its settings,
+        caches and secrets (keyring), as when CaBO is reset to zero.
+
+        The source itself is never touched. Afterwards the connector is not
+        configured, as on a new machine. CaBO backs up first (backup_files).
+
+        Returns:
+            What was erased, in French, for CaBO's journal (no secret, no
+            path holding personal data); empty if nothing was kept.
+
+        Raises:
+            OSError: If a file cannot be removed.
+        """
+        return []
+
     # ── A person's consent (OAuth), given once per machine from CaBO ────────
 
     def needs_authorization(self) -> bool:

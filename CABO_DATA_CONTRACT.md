@@ -58,6 +58,10 @@ date-heure ; `photo_series` perd `uuid` et ses `labels` sont des `Choice` ; les 
 de la photo (le connecteur retrouve ses numéros internes) ; `gallery.create` rend id, url,
 titre, et `gallery.add_photo` l'id de la photo.
 
+2026-12-20, DUL 0.10.1 : `Connector.forget()` efface ce que le connecteur garde sur la
+machine (réglages, caches, secrets du trousseau), pour la remise à zéro de CaBO. Facultatif :
+ne fait rien par défaut.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
