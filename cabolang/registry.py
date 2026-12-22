@@ -66,20 +66,12 @@ ACTIONS: dict[str, str] = {
     ),
     "appointment.resolve_patient": "Tell the source which patient an appointment is for",
     "fee_note.generate": "Generate a fee note for some installments",
-    "gallery.create": (
-        "Create a photo gallery in a patient's file; the result gives its id, url and title"
+    "photo.file": (
+        "File a patient's photo (patient, image, filename, date; optional label, "
+        "label_title, title, gallery): into the gallery given, else by the connector's "
+        "rule (the gallery or act of that day, else the record). The result's data is a "
+        "PhotoFiled (cabolang.photos)"
     ),
-    "gallery.rename": "Change a gallery's title (patient, gallery id, title)",
-    "gallery.add_photo": (
-        "Upload one photo into a gallery (patient, gallery id, image, filename); the result "
-        "gives the photo's id"
-    ),
-    "gallery.deposit_photo": (
-        "Put a patient's photo in the gallery of its day; without one, the connector "
-        "creates it if it lists gallery.create, else files the photo at the root of "
-        "the patient's file. The result tells where it went"
-    ),
-    "photo.set_label": "Give a gallery photo its label (patient, photo id, label id)",
 }
 
 CUSTOM_PREFIX = "x-"

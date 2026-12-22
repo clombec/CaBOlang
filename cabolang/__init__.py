@@ -24,6 +24,7 @@ from .manifest import (
     KindSupport,
     Manifest,
 )
+from .photos import PHOTO_FILE, PhotoFiled, PhotoPlace
 from .registry import ACTIONS, KINDS, is_custom, model_for, parse_records
 from .version import DUL_VERSION, is_compatible
 
@@ -39,5 +40,5 @@ __all__ = [
     "DUL_VERSION", "DulModel", "DulRecord",
     "Freshness", "Health", "HealthStatus", "KINDS", "KindSupport", "Manifest", "Outcome",
     "declared_fields", "is_compatible", "is_custom", "model_for", "parse_records", "pii",
-    "identity_fields", "pii_fields",
+    "identity_fields", "pii_fields", "PHOTO_FILE", "PhotoFiled", "PhotoPlace",
 ]

@@ -62,6 +62,13 @@ titre, et `gallery.add_photo` l'id de la photo.
 machine (réglages, caches, secrets du trousseau), pour la remise à zéro de CaBO. Facultatif :
 ne fait rien par défaut.
 
+2026-12-22, DUL 0.11.0 (CaBO `docs/PLAN_CONNECTEURS.md`, étape 6c : un seul module Photos) :
+une seule action d'envoi de photo, **`photo.file`** (patient, image, nom du fichier, jour ;
+en option libellé, titre de galerie, galerie existante), dont la réponse est un `PhotoFiled`
+(`cabolang.photos`) : où la photo est allée, et si le libellé ou le titre n'a pas pu être
+posé. `gallery.create`, `gallery.rename`, `gallery.add_photo`, `gallery.deposit_photo` et
+`photo.set_label` disparaissent : ce sont des détails internes des connecteurs.
+
 2026-12-18, DUL 0.3.2 : autorisation d'un connecteur depuis CaBO (consentement OAuth donné une
 fois par machine) : `Connector.needs_authorization()`, `authorization_start()` (adresse de la
 page de consentement), `authorization_finish(callback_url)`. Facultatif, désactivé par défaut.
@@ -584,7 +591,7 @@ restent tracés dans la base de CaBO (`FeeReminderAction`).
 | **`photo_label`** | `label`*, `guide_image` | text, url | Image guide (CABO-20) | PhotosLibelles |
 | **`gallery`** (ensemble daté de photos d'un patient : galerie OA, consultation OralData) | `patient`*, `title`, `date`, `url`, `created` (datetime), `photo_count` | | `date` = le jour auquel il appartient (« la galerie du jour ») ; l'id est opaque, le connecteur retrouve ses numéros internes | gallery_create |
 | | `series` | ref<photo_series> | | |
-| **`photo`** | `gallery`*, `label`, `taken_at`, `file_name`, `url` | | | gallery_add_photo |
+| **`photo`** | `gallery`*, `label`, `taken_at`, `file_name`, `url` | | | (envoi : `photo.file`) |
 | **`media_file`** (fichier brut d'un appareil) | `source`* | ref<device> | Appareil ou dossier d'origine | — (`camera_services`, dans CaBO) |
 | | `name`*, `path` | text | | |
 | | `taken_at` | datetime | | |
@@ -704,11 +711,8 @@ Règles communes à toutes les actions :
 | `lab_act.create` | patient, type d'acte, prothésiste, dates d'envoi et de retour, rdv, commentaire | OA `create_proth_act` | |
 | `lab_act.update` | acte, patient, date de retour | OA `update_proth_act_receipt` | |
 | `lab_act.complete` | acte, commentaire ajouté ; `RecordChanged` si l'acte a changé | OA `fetch_act` + `confirm_act_done` | |
-| `gallery.create` / `gallery.rename` | patient, (galerie,) titre ; `create` rend id, url, titre | OA | OralData ? |
-| `gallery.add_photo` | patient, galerie, image, nom ; rend l'id de la photo | OA | OralData ? |
-| `gallery.deposit_photo` | patient, image, nom, date | — | OA (galerie du jour, créée si besoin), OralData (consultation du jour, sinon racine du dossier) ; le résultat dit où la photo est allée |
+| `photo.file` | patient, image, nom, jour ; option : libellé (id et nom), titre, galerie ; rend un `PhotoFiled` | OA (galerie donnée, sinon celle du jour, créée et titrée si besoin ; libellé posé) | OralData (acte donné, sinon consultation du jour, sinon racine du dossier ; libellé dans le nom du fichier) |
 | `gallery.apply_series` | galerie, modèle | OA | |
-| `photo.set_label` | patient, photo, libellé | OA | |
 | `fee_note.generate` | patient, échéances, destinataire, modèle, remise (dont envoi par mail) | OA `generate_fee_note` | — |
 | `appointment.resolve_patient` | clé, patient | OA `set_rdv_patient` | |
 | `media_file.read` | fichier, miniature ou fichier entier | — (`camera_services`) | connecteur local |
@@ -750,7 +754,7 @@ Exemple pour `patient` chez OralData : `[["external_ids.logos"], ["last_name",
 "first_name", "birth_date"]]`. Vide : jamais fusionné.
 
 **Ce que sait faire un connecteur** est dit par les actions qu'il liste, jamais par un
-drapeau : seul un connecteur qui sait créer une galerie liste `gallery.create`.
+drapeau : seul un connecteur qui sait envoyer une photo liste `photo.file`.
 
 `config_field` : `key`, `label` (en français), `type` (text, url, host, folder, secret,
 int, bool, choice, multi_choice), `required`, `default`, `help`, `choices` (statiques, ou

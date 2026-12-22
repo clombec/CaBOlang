@@ -119,8 +119,17 @@ def test_gallery_has_its_day():
     assert Gallery(id="g2", patient="1").date is None
 
 
-def test_deposit_photo_action_is_known():
-    assert "gallery.deposit_photo" in ACTIONS
+def test_photo_file_is_the_only_photo_action():
+    from cabolang import PHOTO_FILE, PhotoFiled, PhotoPlace
+
+    assert PHOTO_FILE in ACTIONS
+    for gone in ("gallery.create", "gallery.rename", "gallery.add_photo",
+                 "gallery.deposit_photo", "photo.set_label"):
+        assert gone not in ACTIONS
+    filed = PhotoFiled.model_validate({"photo": "p1", "place": "gallery", "gallery": "g1",
+                                       "gallery_created": True, "label_applied": False})
+    assert filed.place is PhotoPlace.GALLERY and filed.title_applied is None
+    assert PhotoFiled(place="file").model_dump(mode="json")["place"] == "file"
 
 
 def test_persons_and_staff_groups_from_dul_0_4():

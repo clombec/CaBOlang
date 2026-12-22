@@ -187,7 +187,7 @@ class Manifest(DulModel):
             the reader is ignored.
         actions: The actions it can do. What a connector can do is said by the
             actions it lists, never by a flag: e.g. only a connector able to
-            create a gallery lists "gallery.create".
+            file a photo lists "photo.file".
         config_schema: The settings CaBO must show for it.
         health: Its current state.
     """
