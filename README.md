@@ -54,6 +54,21 @@ python -m cabolang.schema schemas/
 writes one `<type>.json` per type and message; personal-data fields carry
 `"pii": true`.
 
+## Testing a connector
+
+```bash
+python -m cabolang connecteurs                     # installed connectors, their state
+python -m cabolang manifeste logos                 # its API (manifest), as JSON
+python -m cabolang manifeste logos --markdown docs/API.md   # the same, as a page
+python -m cabolang lire logos appointment --du 2026-12-01 --au 2026-12-07
+python -m cabolang lire oraldata patient --limite 5 --champs external_ids
+```
+
+`lire` writes `outdata/<connector>_<type>.json` (`--sortie` for another folder),
+as CaBO gets it, with the connector's own saved settings (its `*_HOME`
+variable points it to a test copy). That file can hold personal data: it stays
+on the machine. Each connector keeps its generated `docs/API.md`.
+
 ## Development
 
 ```bash

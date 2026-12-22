@@ -17,6 +17,9 @@ dist/
 # Generated JSON schemas (python -m cabolang.schema <folder>)
 schemas/
 
+# Connector test output (python -m cabolang lire): may hold personal data
+outdata/
+
 # OS
 .DS_Store
 Thumbs.db
